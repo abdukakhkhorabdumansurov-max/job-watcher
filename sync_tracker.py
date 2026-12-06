@@ -49,15 +49,15 @@ def norm(s):
     return " ".join(str(s or "").lower().split())
 
 
-def main():
-    tracker = arg("--tracker") or TRACKER
+def merge(rows, tracker=TRACKER, min_score=None):
+    """Adds new rows to the tracker. Returns the list of rows added, or None if Excel has it open."""
     lock = os.path.join(os.path.dirname(tracker), "~$" + os.path.basename(tracker))
     if os.path.exists(lock):
-        print("tracker.xlsx is open in Excel. Skipping this time.")
-        return
-    cfg = yaml.safe_load(open(os.path.join(HERE, "config.yaml")))
-    min_score = cfg.get("alert_min_score", 50)
-    rows = [r for r in read_rows() if int(float(r.get("score") or 0)) >= min_score]
+        return None
+    if min_score is None:
+        cfg = yaml.safe_load(open(os.path.join(HERE, "config.yaml")))
+        min_score = cfg.get("alert_min_score", 50)
+    rows = [r for r in rows if int(float(r.get("score") or 0)) >= min_score]
 
     wb = openpyxl.load_workbook(tracker)
     ws = wb["Applications"]
@@ -70,11 +70,11 @@ def main():
         links.add(norm(c))
         pairs.add((norm(a), norm(b)))
 
-    added = 0
+    added = []
     for r in sorted(rows, key=lambda r: r["found_at"]):
         if norm(r["url"]) in links or (norm(r["company"]), norm(r["title"])) in pairs:
             continue
-        row = first_empty
+        row = first_empty or FIRST_ROW
         while row <= ws.max_row and (ws.cell(row, 1).value or ws.cell(row, 2).value or ws.cell(row, 3).value):
             row += 1
         if row > 300:
@@ -96,11 +96,20 @@ def main():
         links.add(norm(r["url"]))
         pairs.add((norm(r["company"]), norm(r["title"])))
         first_empty = row + 1
-        added += 1
+        added.append(r)
 
     if added:
         wb.save(tracker)
-    print(f"Added {added} new roles to the tracker.")
+    return added
+
+
+def main():
+    tracker = arg("--tracker") or TRACKER
+    added = merge(read_rows(), tracker)
+    if added is None:
+        print("tracker.xlsx is open in Excel. Skipping this time.")
+        return
+    print(f"Added {len(added)} new roles to the tracker.")
 
 
 if __name__ == "__main__":
