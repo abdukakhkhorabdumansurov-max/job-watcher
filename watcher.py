@@ -1,0 +1,203 @@
+"""Checks job sources, keeps new matching roles, sends them to Telegram and saves them.
+
+Run:  python3 watcher.py            (normal run)
+      python3 watcher.py --dry-run  (prints, sends nothing, saves nothing)
+"""
+import concurrent.futures as cf
+import csv
+import datetime as dt
+import json
+import os
+import sys
+import time
+
+import yaml
+
+import notify
+import scoring
+import sources
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STATE = os.path.join(HERE, "state")
+SEEN = os.path.join(STATE, "seen.json")
+HEALTH = os.path.join(STATE, "health.json")
+FOUND = os.path.join(STATE, "found_jobs.csv")
+FIELDS = ["found_at", "key", "source", "company", "title", "location", "url", "score", "why", "gaps", "pay"]
+DRY = "--dry-run" in sys.argv
+
+
+def load(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def load_env():
+    p = os.path.join(HERE, ".env")
+    if os.path.exists(p):
+        for line in open(p):
+            if "=" in line and not line.strip().startswith("#"):
+                k, v = line.strip().split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"'))
+
+
+def tasks(cfg):
+    t = []
+    for s in cfg.get("greenhouse", []):
+        t.append((f"greenhouse/{s}", lambda s=s: sources.greenhouse_list(s)))
+    for s in cfg.get("lever", []):
+        t.append((f"lever/{s}", lambda s=s: sources.lever_list(s)))
+    for s in cfg.get("ashby", []):
+        t.append((f"ashby/{s}", lambda s=s: sources.ashby_list(s)))
+    for s in cfg.get("smartrecruiters", []):
+        t.append((f"smartrecruiters/{s}", lambda s=s: sources.smartrecruiters_list(s)))
+    for s in cfg.get("telegram_channels", []):
+        t.append((f"telegram/{s}", lambda s=s: sources.telegram_list(s)))
+    b = cfg.get("boards", {})
+    if b.get("intodesignsystems"):
+        t.append(("intodesignsystems", sources.intods_list))
+    if b.get("himalayas"):
+        t.append(("himalayas", sources.himalayas_list))
+    if b.get("remoteok"):
+        t.append(("remoteok", sources.remoteok_list))
+    return t
+
+
+def needs_detail(j, cfg):
+    """Fetch the full posting only for titles that could match, to keep runs fast."""
+    if j["source"] == "intods":
+        return True
+    return scoring.title_match(j["title"], cfg) is not None
+
+
+def detail(j):
+    if j["source"] == "greenhouse":
+        return sources.greenhouse_detail(j)
+    if j["source"] == "smartrecruiters":
+        return sources.smartrecruiters_detail(j)
+    if j["source"] == "intods":
+        return sources.intods_detail(j)
+    return j
+
+
+def main():
+    load_env()
+    cfg = yaml.safe_load(open(os.path.join(HERE, "config.yaml")))
+    os.makedirs(STATE, exist_ok=True)
+    seen = load(SEEN, {})
+    health = load(HEALTH, {})
+    first_run = not seen
+    now = dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M")
+
+    jobs, errors = [], []
+    with cf.ThreadPoolExecutor(12) as ex:
+        futs = {ex.submit(fn): name for name, fn in tasks(cfg)}
+        for f in cf.as_completed(futs):
+            name = futs[f]
+            try:
+                got = f.result()
+                jobs += got
+                health[name] = 0
+                print(f"{name}: {len(got)} jobs")
+            except Exception as e:
+                errors.append(name)
+                health[name] = health.get(name, 0) + 1
+                print(f"{name}: ERROR {str(e)[:120]}")
+
+    uniq = {}
+    for j in jobs:  # the same posting can come back twice from one board
+        uniq.setdefault(j["key"], j)
+    jobs = list(uniq.values())
+    new = [j for j in jobs if j["key"] not in seen]
+    todo = [j for j in new if needs_detail(j, cfg)]
+    print(f"\n{len(jobs)} jobs in total, {len(new)} new, {len(todo)} need a closer look")
+
+    def safe_detail(j):
+        try:
+            return detail(j)
+        except Exception as e:
+            j["_err"] = str(e)[:80]
+            return j
+
+    with cf.ThreadPoolExecutor(12) as ex:
+        todo = list(ex.map(safe_detail, todo))
+
+    matches, dropped = [], {}
+    for j in new:
+        if j.get("_err"):
+            continue  # try again next run
+        res = scoring.score(j, cfg)
+        seen[j["key"]] = now[:10]
+        if res[0] is None:
+            dropped[res[1].split(" (")[0]] = dropped.get(res[1].split(" (")[0], 0) + 1
+            continue
+        sc, why, gaps, det = res
+        skills = [k for k, ws in scoring.SKILLS.items() if scoring.has(" " + j["text"].lower() + " ", ws)]
+        matches.append((sc, j, why, gaps, det, skills))
+
+    matches.sort(key=lambda m: -m[0])
+    best, kept = {}, []
+    for m in matches:  # the same role found on two boards: keep the higher score only
+        sig = (m[1]["company"].lower()[:6], " ".join(m[1]["title"].lower().split())[:60])
+        loc = m[1]["location"].lower()
+        locs = best.setdefault(sig, [])
+        if any(not l or not loc or l == loc for l in locs):
+            continue
+        locs.append(loc)
+        kept.append(m)
+    matches = kept
+    print(f"{len(matches)} matches. Dropped: {dropped}\n")
+
+    to_send = [m for m in matches if m[0] >= cfg["alert_min_score"]]
+    if first_run:
+        to_send = to_send[: cfg.get("first_run_digest", 15)]
+        intro = (f"👋 Job watcher is on. It found {len(matches)} matching roles open right now. "
+                 f"Here are the best {len(to_send)}. From now on you only get new ones.")
+        if not DRY:
+            notify.send(intro)
+        else:
+            print(intro)
+
+    rows = []
+    for sc, j, why, gaps, det, skills in matches:
+        pay = det.get("pay")
+        rows.append({"found_at": now, "key": j["key"], "source": j["source"], "company": j["company"],
+                     "title": j["title"], "location": j["location"][:120], "url": j["url"], "score": sc,
+                     "why": " · ".join(why), "gaps": " · ".join(gaps),
+                     "pay": f"{int(pay['min'])}-{int(pay['max'])} {pay['currency']}" if pay else ""})
+    for m in to_send:
+        sc, j, why, gaps, det, skills = m
+        text = notify.message(j, sc, why, gaps, det, cfg, skills)
+        if DRY:
+            print(text + "\n" + "-" * 40)
+        else:
+            try:
+                notify.send(text)
+                time.sleep(1.1)
+            except Exception as e:
+                print("Telegram error", e)
+
+    broken = [n for n, c in health.items() if c == 3]
+    if broken and not DRY:
+        notify.send("⚠️ Job watcher: these sources failed 3 runs in a row: " + ", ".join(broken) +
+                    ". They may have changed. Ask Claude to look at them.")
+
+    if DRY:
+        print("Dry run: nothing saved.")
+        return
+    cutoff = (dt.date.today() - dt.timedelta(days=150)).isoformat()
+    seen = {k: v for k, v in seen.items() if v >= cutoff}
+    json.dump(seen, open(SEEN, "w"), indent=0, sort_keys=True)
+    json.dump(health, open(HEALTH, "w"), indent=1, sort_keys=True)
+    exists = os.path.exists(FOUND)
+    with open(FOUND, "a", newline="") as f:
+        w = csv.DictWriter(f, FIELDS)
+        if not exists:
+            w.writeheader()
+        w.writerows(rows)
+
+
+if __name__ == "__main__":
+    main()

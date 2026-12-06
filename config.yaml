@@ -1,0 +1,248 @@
+# Job watcher settings. Edit this file to change what the watcher looks for.
+# After editing, commit and push (see README).
+
+# Companies by the hiring system they use. Add one line to add a company.
+# The name after the dash is the company's board name in that system's links,
+# for example jobs.ashbyhq.com/Perk -> Perk, job-boards.greenhouse.io/anthropic -> anthropic.
+greenhouse:
+  - anthropic
+  - canonical
+  - codepath
+  - datadog
+  - elastic
+  - gitlab
+  - figma
+  - airbnb
+  - faire
+  - wallapop
+  - realtimeboardglobal   # Miro
+  - hellofresh
+  - dropbox
+  - discord
+  - duolingo
+  - coursera
+  - intercom
+  - pinterest
+  - reddit
+  - squarespace
+  - typeform
+  - celonis
+
+lever:
+  - spotify
+
+ashby:
+  - Perk
+  - n8n
+  - trainline
+  - babbel
+  - granola
+  - linear
+  - elevenlabs
+  - synthesia
+  - lovable
+  - harvey
+  - notion
+  - posthog
+  - miro
+  - tldraw
+
+smartrecruiters:
+  - DeliveryHero
+  - Canva
+
+telegram_channels:
+  - fordesigner
+  - remocate
+  - uxwork
+
+boards:
+  intodesignsystems: true
+  himalayas: true
+  remoteok: true
+
+# A role is kept when its title matches one of these
+title_design_systems:
+  - design system
+  - design-system
+  - designsystem
+  - design platform
+  - design foundation
+  - design infrastructure
+  - ui platform
+  - design tooling
+title_product_designer:
+  - product designer
+  - ux designer
+  - ui designer
+  - ux/ui designer
+  - ui/ux designer
+  - interaction designer
+  - experience designer
+
+# A role is dropped when its title has any of these
+title_exclude:
+  - manager
+  - head of
+  - director
+  - vp
+  - vice president
+  - intern
+  - internship
+  - working student
+  - werkstudent
+  - student
+  - trainee
+  - apprentice
+  - product owner
+  - junior
+  - graduate
+  - engineer
+  - developer
+  - graphic
+  - brand designer
+  - motion
+  - marketing designer
+  - illustrator
+  - researcher
+  - copywriter
+  - content designer
+  - game designer
+  - level designer
+  - industrial
+
+# Companies and words that mean an excluded industry
+exclude_companies:
+  - stripe
+  - paddle
+  - ramp
+  - revolut
+  - wise
+  - klarna
+  - n26
+  - monzo
+  - adyen
+  - mollie
+  - bunq
+  - qonto
+  - pliant
+  - moss
+  - pennylane
+  - coinbase
+  - kraken
+  - okx
+  - binance
+  - bitvavo
+  - gemini
+  - metamask
+  - consensys
+  - robinhood
+  - etoro
+  - trading 212
+  - plus500
+  - julius baer
+  - jpmorgan
+  - ing
+  - hsbc
+  - barclays
+  - capital one
+  - paypal
+  - worldline
+  - checkout.com
+  - tabby
+  - tamara
+  - affirm
+  - afterpay
+  - sumup
+  - zeal
+  - kaizen gaming
+  - flutter
+  - entain
+  - betway
+  - bet365
+  - superbet
+  - match group
+  - tinder
+  - hinge
+  - bumble
+  - grindr
+  - lemonade
+  - alan
+  - oscar
+  - wayflyer
+  - cleo
+  - mercury
+  - brex
+  - airwallex
+  - marex
+  - fidelity
+  - chime
+  - nubank
+  - ondo
+  - palantir
+  - deel
+exclude_words:   # checked in the title and the first part of the posting (the "about us" part)
+  - igaming
+  - sportsbook
+  - casino
+  - betting
+  - gambling
+  - lottery
+  - crypto
+  - cryptocurrency
+  - blockchain
+  - web3
+  - defi
+  - neobank
+  - digital bank
+  - banking app
+  - insurtech
+  - insurance company
+  - insurance provider
+  - brokerage
+  - trading platform
+  - buy now pay later
+  - bnpl
+  - dating app
+
+# Product designer roles here count even when the post does not say "design system"
+# (design tools and builder tools, close to design systems work)
+tool_companies:
+  - n8n
+  - figma
+  - miro
+  - linear
+  - notion
+  - tldraw
+  - lovable
+  - canva
+  - granola
+
+# Companies that ask candidates not to use AI in applications
+no_ai_companies:
+  - anthropic
+  - canonical
+
+# Pay targets per currency (gross per year)
+pay:
+  GBP: {floor: 65000, target: 80000}
+  EUR: {floor: 60000, target: 75000}
+  CAD: {floor: 110000, target: 125000}
+  USD_US: {floor: 140000, target: 165000}
+  USD_REMOTE: {floor: 60000, target: 72000}
+
+# Alerts
+alert_min_score: 50       # roles below this are saved but not sent
+pack_min_score: 75        # roles at or above this get the ready-to-apply pack
+first_run_digest: 15      # on the very first run, send the best N current roles
+
+# Short "why this company" lines for cover notes. Add your own.
+company_notes:
+  perk: "Suitcase is exactly the kind of system I like to own end to end, and the focus on making specs readable for AI tools is where I already work."
+  n8n: "I build automations and agent workflows myself, so designing the product that powers them is a natural fit."
+  trainline: "Making Depot AI-ready is the work I have been doing at Uzum with Claude Code and MCP."
+  codepath: "Building a first design system for an education product is the kind of zero-to-one work I enjoyed most at Uzum."
+  spotify: "Encore is one of the systems I learned from, and I would love to help it grow."
+  babbel: "I am learning French myself, so I use language apps daily and care about how they feel."
+  duolingo: "I use language apps every day while learning French, and I care a lot about how they feel."
+  delivery hero: "Unifying the design systems of many brands is exactly what I did for Uzum's ecosystem."
