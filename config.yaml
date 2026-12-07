@@ -27,9 +27,17 @@ greenhouse:
   - squarespace
   - typeform
   - celonis
+  # Canada (added 2026-12-07)
+  - hootsuite
+  - dialpad
+  - tailscale
+  - mattermost
 
 lever:
   - spotify
+  # Canada (added 2026-12-07)
+  - wattpad
+  - pointclickcare
 
 ashby:
   - Perk
@@ -46,6 +54,18 @@ ashby:
   - posthog
   - miro
   - tldraw
+  # Canada (added 2026-12-07)
+  - jobber
+  - lightspeedhq
+  - 1password
+  - cohere
+  - benevity
+  - koho
+  - neofinancial
+  - klue
+  - float
+  - procurify
+  - thinkific
 
 smartrecruiters:
   - DeliveryHero

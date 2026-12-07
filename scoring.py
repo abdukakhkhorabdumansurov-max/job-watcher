@@ -9,7 +9,7 @@ COUNTRIES = {
     "France": ["france", "paris", "lyon"],
     "Ireland": ["ireland", "dublin"],
     "Portugal": ["portugal", "lisbon", "lisboa", "porto"],
-    "Canada": ["canada", "toronto", "vancouver", "montreal", "montréal", "ottawa"],
+    "Canada": ["canada", "toronto", "vancouver", "montreal", "montréal", "ottawa", "calgary", "waterloo", "kitchener", "edmonton", "halifax", "mississauga", "winnipeg", "quebec", "québec"],
 }
 US = ["united states", "usa", "u.s.", "san francisco", "new york", "nyc", "seattle", "los angeles", "austin",
       "boston", "chicago", "denver", "remote - us", "remote us", "us remote", "remote (us", "us-remote"]
