@@ -1,9 +1,11 @@
 {
  "2026-12-07": {
-  "failed": [],
+  "failed": [
+   "lever/pointclickcare"
+  ],
   "matched": 4,
-  "new": 759,
-  "runs": 9,
+  "new": 763,
+  "runs": 10,
   "sent": 4,
   "summary": false
  }
