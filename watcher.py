@@ -22,6 +22,8 @@ STATE = os.path.join(HERE, "state")
 SEEN = os.path.join(STATE, "seen.json")
 HEALTH = os.path.join(STATE, "health.json")
 FOUND = os.path.join(STATE, "found_jobs.csv")
+DAILY = os.path.join(STATE, "daily.json")
+TZ = dt.timezone(dt.timedelta(hours=5))  # Tashkent
 FIELDS = ["found_at", "key", "source", "company", "title", "location", "url", "score", "why", "gaps", "pay"]
 DRY = "--dry-run" in sys.argv
 
@@ -167,6 +169,7 @@ def main():
                      "title": j["title"], "location": j["location"][:120], "url": j["url"], "score": sc,
                      "why": " · ".join(why), "gaps": " · ".join(gaps),
                      "pay": f"{int(pay['min'])}-{int(pay['max'])} {pay['currency']}" if pay else ""})
+    sent = 0
     for m in to_send:
         sc, j, why, gaps, det, skills = m
         text = notify.message(j, sc, why, gaps, det, cfg, skills)
@@ -174,7 +177,8 @@ def main():
             print(text + "\n" + "-" * 40)
         else:
             try:
-                notify.send(text)
+                if notify.send(text):
+                    sent += 1
                 time.sleep(1.1)
             except Exception as e:
                 print("Telegram error", e)
@@ -183,6 +187,8 @@ def main():
     if broken and not DRY:
         notify.send("⚠️ Job watcher: these sources failed 3 runs in a row: " + ", ".join(broken) +
                     ". They may have changed. Ask Claude to look at them.")
+
+    daily_summary(cfg, len(new), len(matches), sent, errors)
 
     if DRY:
         print("Dry run: nothing saved.")
@@ -197,6 +203,41 @@ def main():
         if not exists:
             w.writeheader()
         w.writerows(rows)
+
+
+def daily_summary(cfg, new_count, match_count, sent, errors):
+    """Counts today's runs and, once a day after the summary hour, sends a short check-in,
+    so a quiet day is clearly quiet and not broken."""
+    local = dt.datetime.now(TZ)
+    day = local.date().isoformat()
+    daily = load(DAILY, {})
+    d = daily.setdefault(day, {"runs": 0, "new": 0, "matched": 0, "sent": 0, "failed": [], "summary": False})
+    d["runs"] += 1
+    d["new"] += new_count
+    d["matched"] += match_count
+    d["sent"] += sent
+    d["failed"] = sorted(set(d["failed"]) | set(errors))
+    if local.hour >= cfg.get("daily_summary_hour", 21) and not d["summary"]:
+        lines = [f"🟢 Daily check-in · {local:%a} {local.day} {local:%b}",
+                 f"Checked {'once' if d['runs'] == 1 else str(d['runs']) + ' times'} today. {d['new']} new postings, {d['matched']} matched your roles."]
+        if d["matched"]:
+            lines.append("They were sent to you above. Open Job Panel to apply.")
+        else:
+            lines.append("Nothing to apply to today. Design systems roles are rare, so quiet days are normal.")
+        if d["failed"]:
+            lines.append("⚠️ Sources that failed at least once: " + ", ".join(d["failed"]))
+        text = "\n".join(lines)
+        if DRY:
+            print(text)
+        else:
+            try:
+                d["summary"] = bool(notify.send(text))
+            except Exception as e:
+                print("Telegram error", e)
+    if DRY:
+        return
+    cutoff = (local.date() - dt.timedelta(days=30)).isoformat()
+    json.dump({k: v for k, v in daily.items() if k >= cutoff}, open(DAILY, "w"), indent=1, sort_keys=True)
 
 
 if __name__ == "__main__":
