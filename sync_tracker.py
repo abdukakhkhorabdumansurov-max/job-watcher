@@ -61,18 +61,27 @@ def merge(rows, tracker=TRACKER, min_score=None):
 
     wb = openpyxl.load_workbook(tracker)
     ws = wb["Applications"]
-    links, pairs, first_empty = set(), set(), None
+    links, pairs, first_empty = set(), {}, None
     for i in range(FIRST_ROW, ws.max_row + 1):
         a, b, c = ws.cell(i, 1).value, ws.cell(i, 2).value, ws.cell(i, 3).value
         if not a and not b and not c:
             first_empty = first_empty or i
             continue
         links.add(norm(c))
-        pairs.add((norm(a), norm(b)))
+        pairs.setdefault((norm(a), norm(b)), i)
 
-    added = []
+    added, changed = [], False
     for r in sorted(rows, key=lambda r: r["found_at"]):
-        if norm(r["url"]) in links or (norm(r["company"]), norm(r["title"])) in pairs:
+        if norm(r["url"]) in links:
+            continue
+        same = pairs.get((norm(r["company"]), norm(r["title"])))
+        if same:
+            # same role in another city: add the city to the existing row instead of a new row
+            cell = ws.cell(same, 4)
+            loc = (r["location"] or "").strip()
+            if loc and norm(loc) not in norm(cell.value):
+                cell.value = ((cell.value or "") + " · also " + loc)[:200]
+                changed = True
             continue
         row = first_empty or FIRST_ROW
         while row <= ws.max_row and (ws.cell(row, 1).value or ws.cell(row, 2).value or ws.cell(row, 3).value):
@@ -94,11 +103,11 @@ def merge(rows, tracker=TRACKER, min_score=None):
         if ws.cell(row, 11).value in (None, ""):
             ws.cell(row, 11).value = f'=IF(J{row}="","",J{row}+7)'
         links.add(norm(r["url"]))
-        pairs.add((norm(r["company"]), norm(r["title"])))
+        pairs.setdefault((norm(r["company"]), norm(r["title"])), row)
         first_empty = row + 1
         added.append(r)
 
-    if added:
+    if added or changed:
         wb.save(tracker)
     return added
 
