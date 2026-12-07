@@ -140,8 +140,14 @@ def score(j, cfg):
     if ex:
         return None, ex
     kind_l, loc_note, visa_yes, visa_no = location_check(j)
+    us_role = loc_note.startswith("US")
     if not kind_l:
-        return None, loc_note
+        # A strong skills match is still worth a look when only the location is off.
+        # Roles that say they cannot sponsor stay dropped.
+        if loc_note.startswith("US without visa") or loc_note.startswith("outside your countries"):
+            kind_l = "stretch"
+        else:
+            return None, loc_note
 
     s, why, gaps = 40, [], []
     if kind_t == "ds":
@@ -167,6 +173,8 @@ def score(j, cfg):
         s += 12; why.append(loc_note)
     elif kind_l == "us_visa":
         s += 4; why.append(loc_note)
+    elif kind_l == "stretch":
+        gaps.insert(0, f"Location stretch: {loc_note}")
     else:
         s -= 10; gaps.append("location unclear")
     t = j["title"].lower()
@@ -190,4 +198,6 @@ def score(j, cfg):
     if years and max(years) >= 10:
         s -= 5; gaps.append("asks for 10+ years")
     s = max(0, min(100, s))
-    return s, why, gaps, {"kind": kind_l, "pay": pay, "visa_yes": bool(visa_yes)}
+    if kind_l == "stretch" and s < cfg.get("stretch_min_score", 80):
+        return None, "location stretch below the score bar"
+    return s, why, gaps, {"kind": kind_l, "pay": pay, "visa_yes": bool(visa_yes), "us": us_role}

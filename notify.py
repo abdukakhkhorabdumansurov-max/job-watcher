@@ -61,6 +61,11 @@ def message(j, sc, why, gaps, det, cfg, skills):
         f"<b>{esc(j['title'])}</b>",
         f"{esc(j['company'])} · {esc(j['location'][:80] or 'location not stated')}",
         f"Fit score: <b>{sc}/100</b> · Pay: {esc(pay_s)}",
+    ]
+    if det.get("kind") == "stretch":
+        parts += ["⚠️ <b>Location stretch.</b> Strong skills match, but the location or visa does not fit. "
+                  "Apply only if you want to try, and answer the visa questions honestly."]
+    parts += [
         "",
         "✅ " + esc(" · ".join(why)),
     ]
@@ -69,8 +74,8 @@ def message(j, sc, why, gaps, det, cfg, skills):
     parts.append(f'\n<a href="{esc(j["url"])}">Open the posting</a>')
     if sc >= cfg["pack_min_score"]:
         country = next((c for c in SALARY_ANSWER if c.lower() in (j["location"] + " " + why_text(why)).lower()), None)
-        salary = SALARY_ANSWER.get(country) or ("165000 USD" if det.get("kind") == "us_visa" else "72000 USD")
-        cv = "Letter PDF (cv folder)" if det.get("kind") == "us_visa" or country == "Canada" else "A4 PDF (Downloads/Abdul Mansur)"
+        salary = SALARY_ANSWER.get(country) or ("165000 USD" if det.get("kind") == "us_visa" or det.get("us") else "72000 USD")
+        cv = "Letter PDF (cv folder)" if det.get("kind") == "us_visa" or det.get("us") or country == "Canada" else "A4 PDF (Downloads/Abdul Mansur)"
         li = "https://www.linkedin.com/search/results/people/?keywords=" + urllib.parse.quote(f"{j['company']} design systems")
         parts += [
             "",

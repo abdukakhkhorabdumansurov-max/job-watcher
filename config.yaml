@@ -233,7 +233,8 @@ pay:
 
 # Alerts
 alert_min_score: 50       # roles below this are saved but not sent
-pack_min_score: 75        # roles at or above this get the ready-to-apply pack
+pack_min_score: 75
+stretch_min_score: 80     # roles outside your countries or US without visa wording are sent only at this score        # roles at or above this get the ready-to-apply pack
 daily_summary_hour: 21    # Tashkent time. One check-in a day with the counts
 first_run_digest: 15      # on the very first run, send the best N current roles
 
