@@ -112,22 +112,9 @@ title_exclude:
   - industrial
 
 # Companies and words that mean an excluded industry
+# Fintech (payments, banks, neobanks, BNPL, business finance) allowed since 2026-12-07.
+# Still excluded: crypto, trading and brokerage, gambling and lottery, insurance, dating.
 exclude_companies:
-  - stripe
-  - paddle
-  - ramp
-  - revolut
-  - wise
-  - klarna
-  - n26
-  - monzo
-  - adyen
-  - mollie
-  - bunq
-  - qonto
-  - pliant
-  - moss
-  - pennylane
   - coinbase
   - kraken
   - okx
@@ -140,20 +127,6 @@ exclude_companies:
   - etoro
   - trading 212
   - plus500
-  - julius baer
-  - jpmorgan
-  - ing
-  - hsbc
-  - barclays
-  - capital one
-  - paypal
-  - worldline
-  - checkout.com
-  - tabby
-  - tamara
-  - affirm
-  - afterpay
-  - sumup
   - zeal
   - kaizen gaming
   - flutter
@@ -169,15 +142,8 @@ exclude_companies:
   - lemonade
   - alan
   - oscar
-  - wayflyer
-  - cleo
-  - mercury
-  - brex
-  - airwallex
   - marex
   - fidelity
-  - chime
-  - nubank
   - ondo
   - palantir
   - deel
@@ -193,16 +159,11 @@ exclude_words:   # checked in the title and the first part of the posting (the "
   - blockchain
   - web3
   - defi
-  - neobank
-  - digital bank
-  - banking app
   - insurtech
   - insurance company
   - insurance provider
   - brokerage
   - trading platform
-  - buy now pay later
-  - bnpl
   - dating app
 
 # Product designer roles here count even when the post does not say "design system"
