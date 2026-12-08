@@ -12,9 +12,9 @@
  "2026-12-08": {
   "failed": [],
   "matched": 2,
-  "new": 178,
-  "runs": 43,
+  "new": 188,
+  "runs": 44,
   "sent": 1,
-  "summary": false
+  "summary": true
  }
 }
