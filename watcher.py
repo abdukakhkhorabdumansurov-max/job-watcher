@@ -24,7 +24,7 @@ HEALTH = os.path.join(STATE, "health.json")
 FOUND = os.path.join(STATE, "found_jobs.csv")
 DAILY = os.path.join(STATE, "daily.json")
 TZ = dt.timezone(dt.timedelta(hours=5))  # Tashkent
-FIELDS = ["found_at", "key", "source", "company", "title", "location", "url", "score", "why", "gaps", "pay"]
+FIELDS = ["found_at", "key", "source", "company", "title", "location", "url", "score", "why", "gaps", "pay", "posted"]
 DRY = "--dry-run" in sys.argv
 
 
@@ -91,6 +91,7 @@ def main():
     seen = load(SEEN, {})
     health = load(HEALTH, {})
     first_run = not seen
+    known_sources = set(health)  # every source that has run before
     now = dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M")
 
     jobs, errors = [], []
@@ -100,6 +101,8 @@ def main():
             name = futs[f]
             try:
                 got = f.result()
+                for j in got:
+                    j["_src"] = name
                 jobs += got
                 health[name] = 0
                 print(f"{name}: {len(got)} jobs")
@@ -153,6 +156,21 @@ def main():
     print(f"{len(matches)} matches. Dropped: {dropped}\n")
 
     to_send = [m for m in matches if m[0] >= cfg["alert_min_score"]]
+    # A role only gets a full alert when it is really new. Roles that were already open when a
+    # company was added, or that a job site relayed weeks late, go into one short list instead.
+    old_days = cfg.get("old_days", 14)
+    quiet = []
+    if not first_run:
+        fresh = []
+        for m in to_send:
+            j = m[1]
+            age = age_days(j)
+            newly_watched = j.get("_src") not in known_sources
+            if (newly_watched and (age is None or age > 3)) or (age is not None and age > old_days):
+                quiet.append(m)
+            else:
+                fresh.append(m)
+        to_send = fresh
     if first_run:
         to_send = to_send[: cfg.get("first_run_digest", 15)]
         intro = (f"👋 Job watcher is on. It found {len(matches)} matching roles open right now. "
@@ -168,7 +186,8 @@ def main():
         rows.append({"found_at": now, "key": j["key"], "source": j["source"], "company": j["company"],
                      "title": j["title"], "location": j["location"][:120], "url": j["url"], "score": sc,
                      "why": " · ".join(why), "gaps": " · ".join(gaps),
-                     "pay": f"{int(pay['min'])}-{int(pay['max'])} {pay['currency']}" if pay else ""})
+                     "pay": f"{int(pay['min'])}-{int(pay['max'])} {pay['currency']}" if pay else "",
+                     "posted": posted_str(j)})
     sent = 0
     for m in to_send:
         sc, j, why, gaps, det, skills = m
@@ -180,6 +199,16 @@ def main():
                 if notify.send(text):
                     sent += 1
                 time.sleep(1.1)
+            except Exception as e:
+                print("Telegram error", e)
+
+    if quiet:
+        text = notify.quiet_digest(quiet, known_sources)
+        if DRY:
+            print(text + "\n" + "-" * 40)
+        else:
+            try:
+                notify.send(text)
             except Exception as e:
                 print("Telegram error", e)
 
@@ -197,12 +226,42 @@ def main():
     seen = {k: v for k, v in seen.items() if v >= cutoff}
     json.dump(seen, open(SEEN, "w"), indent=0, sort_keys=True)
     json.dump(health, open(HEALTH, "w"), indent=1, sort_keys=True)
+    upgrade_csv()
     exists = os.path.exists(FOUND)
     with open(FOUND, "a", newline="") as f:
         w = csv.DictWriter(f, FIELDS)
         if not exists:
             w.writeheader()
         w.writerows(rows)
+
+
+def age_days(j):
+    d = sources.posted_dt(j.get("posted"))
+    if not d:
+        return None
+    return (dt.datetime.now(dt.timezone.utc) - d).total_seconds() / 86400
+
+
+def posted_str(j):
+    d = sources.posted_dt(j.get("posted"))
+    return d.astimezone(TZ).strftime("%Y-%m-%d %H:%M") if d else ""
+
+
+def upgrade_csv():
+    """Older files have no 'posted' column. Add it once so every row lines up."""
+    if not os.path.exists(FOUND):
+        return
+    with open(FOUND, newline="") as f:
+        r = csv.DictReader(f)
+        if "posted" in (r.fieldnames or []):
+            return
+        old = list(r)
+    with open(FOUND, "w", newline="") as f:
+        w = csv.DictWriter(f, FIELDS)
+        w.writeheader()
+        for row in old:
+            row["posted"] = ""
+            w.writerow(row)
 
 
 def daily_summary(cfg, new_count, match_count, sent, errors):

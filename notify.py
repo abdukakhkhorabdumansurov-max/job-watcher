@@ -1,4 +1,5 @@
 """Telegram messages, the ready-to-apply pack and the cover note draft."""
+import datetime as dt
 import html
 import json
 import os
@@ -54,6 +55,46 @@ def no_ai(j, cfg):
         "without the use of ai" in t or "do not use ai" in t or "without ai assistance" in t
 
 
+def age_label(j):
+    """'🔥 Posted 2 h ago' style line, so you know which roles to rush."""
+    import sources
+    d = sources.posted_dt(j.get("posted"))
+    if not d:
+        return "🕓 Post date not shown on the source"
+    hours = (dt.datetime.now(dt.timezone.utc) - d).total_seconds() / 3600
+    if hours < 1:
+        ago = "under 1 h ago"
+    elif hours < 48:
+        ago = f"{int(hours)} h ago"
+    else:
+        ago = f"{int(hours // 24)} days ago"
+    day = d.astimezone(dt.timezone(dt.timedelta(hours=5))).strftime("%-d %b")
+    if hours < 24:
+        return f"🔥 <b>NEW, posted {ago}</b> ({day}). Apply today."
+    if hours < 72:
+        return f"🟡 Posted {ago} ({day}). Still early."
+    return f"⏳ Posted {ago} ({day}). Not fresh, many people may have applied."
+
+
+def quiet_digest(items, known_sources):
+    """One short message for roles that were already open, not new."""
+    added = sorted({m[1]["company"] for m in items if m[1].get("_src") not in known_sources})
+    head = ["🗂 <b>Already open, not new</b>"]
+    if added:
+        head.append("Newly watched: " + esc(", ".join(added)) + ". These roles were open before the watcher saw them.")
+    else:
+        head.append("A job site passed these on late. They were posted a while ago.")
+    lines = []
+    for sc, j, *_ in items[:15]:
+        import sources
+        d = sources.posted_dt(j.get("posted"))
+        when = f"posted {d:%-d %b}" if d else "date not shown"
+        lines.append(f'• <a href="{esc(j["url"])}">{esc(j["title"][:70])}</a>, {esc(j["company"])} · {sc}/100 · {when}')
+    if len(items) > 15:
+        lines.append(f"…and {len(items) - 15} more in Job Panel.")
+    return "\n".join(head + [""] + lines)
+
+
 def message(j, sc, why, gaps, det, cfg, skills):
     pay = det.get("pay")
     pay_s = f"{int(pay['min']):,}–{int(pay['max']):,} {pay['currency']}" if pay else "not shown"
@@ -61,6 +102,7 @@ def message(j, sc, why, gaps, det, cfg, skills):
         f"<b>{esc(j['title'])}</b>",
         f"{esc(j['company'])} · {esc(j['location'][:80] or 'location not stated')}",
         f"Fit score: <b>{sc}/100</b> · Pay: {esc(pay_s)}",
+        age_label(j),
     ]
     if det.get("kind") == "stretch":
         parts += ["⚠️ <b>Location stretch.</b> Strong skills match, but the location or visa does not fit. "

@@ -1,4 +1,5 @@
 """Readers for each job source. Each returns a list of job dicts with the same keys."""
+import datetime as dt
 import html
 import json
 import re
@@ -39,6 +40,31 @@ def job(source, jid, company, title, location, url, text="", pay=None, posted=""
     }
 
 
+def _from_ts(v, ms=False):
+    """Unix time (seconds, or milliseconds) to an ISO date string."""
+    try:
+        v = float(v) / (1000 if ms else 1)
+        return dt.datetime.fromtimestamp(v, dt.timezone.utc).isoformat()
+    except (TypeError, ValueError):
+        return ""
+
+
+def posted_dt(s):
+    """Parse whatever date a source gives. Returns an aware datetime or None."""
+    if not s:
+        return None
+    if isinstance(s, (int, float)):
+        return dt.datetime.fromtimestamp(s / (1000 if s > 1e11 else 1), dt.timezone.utc)
+    s = str(s).strip().replace("Z", "+00:00")
+    for f in (lambda x: dt.datetime.fromisoformat(x), lambda x: dt.datetime.strptime(x[:10], "%Y-%m-%d")):
+        try:
+            d = f(s)
+            return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            pass
+    return None
+
+
 # ---------- Greenhouse ----------
 def greenhouse_list(slug):
     d = fetch(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs")
@@ -46,7 +72,7 @@ def greenhouse_list(slug):
     for j in d.get("jobs", []):
         out.append(job("greenhouse", f"{slug}-{j['id']}", d.get("name") or slug, j.get("title"),
                        (j.get("location") or {}).get("name", ""), j.get("absolute_url"),
-                       posted=j.get("updated_at", "")))
+                       posted=j.get("first_published") or j.get("updated_at", "")))
         out[-1]["_detail"] = f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs/{j['id']}"
         out[-1]["company"] = slug_to_name(slug)
     return out
@@ -72,7 +98,7 @@ def lever_list(slug):
             strip_html(x.get("content", "")) for x in j.get("lists") or []) + "\n" + (j.get("additionalPlain") or "")
         wt = j.get("workplaceType") or ""
         out.append(job("lever", j["id"], slug_to_name(slug), j.get("text"), f"{loc} {wt}".strip(),
-                       j.get("hostedUrl"), text, pay=_lever_pay(j)))
+                       j.get("hostedUrl"), text, pay=_lever_pay(j), posted=_from_ts(j.get("createdAt"), ms=True)))
     return out
 
 
@@ -156,6 +182,9 @@ def intods_detail(j):
         j["company"] = m.group(1).strip()
     elif og and " at " in og.group(1):
         j["company"] = html.unescape(og.group(1)).split(" at ")[-1].split("|")[0].strip()
+    dp = re.search(r'"datePosted"\s*:\s*"([^"]+)"', h)
+    if dp:
+        j["posted"] = dp.group(1)
     loc = re.search(r"(?:Location|Locations)\s*:?\s*([^\n]{2,120})", j["text"])
     if loc:
         j["location"] = loc.group(1).strip()
@@ -175,7 +204,8 @@ def himalayas_list(queries=("design system", "product designer")):
                 if j.get("minSalary") and j.get("currency"):
                     pay = {"min": j["minSalary"], "max": j.get("maxSalary") or j["minSalary"], "currency": j["currency"]}
                 out.append(job("himalayas", j.get("guid"), j.get("companyName"), j.get("title"), loc + " (Remote)",
-                               j.get("applicationLink") or j.get("guid"), strip_html(j.get("description", "")), pay=pay))
+                               j.get("applicationLink") or j.get("guid"), strip_html(j.get("description", "")), pay=pay,
+                               posted=_from_ts(j.get("pubDate"))))
             if len(d.get("jobs", [])) < 20:
                 break
     return out
@@ -199,11 +229,16 @@ def remoteok_list():
 def telegram_list(channel):
     h = fetch(f"https://t.me/s/{channel}", raw=True)
     out = []
-    for m in re.finditer(r'data-post="([^"]+)".*?<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', h, re.S):
-        post, body = m.group(1), m.group(2)
-        text = strip_html(body)
+    for chunk in h.split('data-post="')[1:]:
+        post = chunk.split('"', 1)[0]
+        m = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', chunk, re.S)
+        if not m:
+            continue
+        text = strip_html(m.group(1))
         first = text.split("\n")[0][:140]
-        out.append(job("telegram", post, f"Telegram @{channel}", first, "", f"https://t.me/{post}", text))
+        t = re.search(r'<time datetime="([^"]+)"', chunk)
+        out.append(job("telegram", post, f"Telegram @{channel}", first, "", f"https://t.me/{post}", text,
+                       posted=t.group(1) if t else ""))
     return out
 
 
