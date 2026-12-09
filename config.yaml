@@ -138,7 +138,10 @@ title_exclude:
 # Companies and words that mean an excluded industry
 # Fintech (payments, banks, neobanks, BNPL, business finance) allowed since 2026-12-07.
 # Insurance allowed since 2026-12-09.
-# Still excluded: gambling and lottery, trading and brokerage (crypto exchanges included), dating.
+# Crypto that is not trading (wallets, blockchain tools, web3 apps) allowed since 2026-12-09.
+# Still excluded: gambling and lottery, trading and brokerage (crypto exchanges included), dating,
+# alcohol, tobacco and vaping, adult content, weapons and defence, payday loans and debt collection,
+# pork and meat brands, MLM. Palantir and Deel blocked by choice.
 exclude_companies:
   - coinbase
   - kraken
@@ -146,8 +149,6 @@ exclude_companies:
   - binance
   - bitvavo
   - gemini
-  - metamask
-  - consensys
   - robinhood
   - etoro
   - trading 212
@@ -168,6 +169,19 @@ exclude_companies:
   - fidelity
   - ondo
   - palantir
+  - anduril
+  - helsing
+  - shield ai
+  - onlyfans
+  - diageo
+  - heineken
+  - ab inbev
+  - pernod ricard
+  - philip morris
+  - british american tobacco
+  - juul
+  - herbalife
+  - amway
   - deel
 exclude_words:   # checked in the title and the first part of the posting (the "about us" part)
   - igaming
@@ -176,11 +190,38 @@ exclude_words:   # checked in the title and the first part of the posting (the "
   - betting
   - gambling
   - lottery
-  - crypto
-  - cryptocurrency
-  - blockchain
-  - web3
-  - defi
+  - crypto exchange
+  - crypto trading
+  - exchange for crypto
+  - alcoholic beverage
+  - alcohol brand
+  - brewery
+  - distillery
+  - winery
+  - spirits brand
+  - tobacco
+  - vaping
+  - e-cigarette
+  - nicotine
+  - adult content
+  - adult entertainment
+  - pornography
+  - defence company
+  - defence industry
+  - defence technology
+  - defense contractor
+  - defense technology
+  - weapons systems
+  - firearms
+  - munitions
+  - military technology
+  - payday loan
+  - debt collection
+  - pork
+  - meat brand
+  - meat products
+  - multi-level marketing
+  - network marketing
   - brokerage
   - trading platform
   - trading app
