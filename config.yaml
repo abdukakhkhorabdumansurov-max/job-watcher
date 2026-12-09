@@ -137,7 +137,8 @@ title_exclude:
 
 # Companies and words that mean an excluded industry
 # Fintech (payments, banks, neobanks, BNPL, business finance) allowed since 2026-12-07.
-# Still excluded: crypto, trading and brokerage, gambling and lottery, insurance, dating.
+# Insurance allowed since 2026-12-09.
+# Still excluded: gambling and lottery, trading and brokerage (crypto exchanges included), dating.
 exclude_companies:
   - coinbase
   - kraken
@@ -163,9 +164,6 @@ exclude_companies:
   - hinge
   - bumble
   - grindr
-  - lemonade
-  - alan
-  - oscar
   - marex
   - fidelity
   - ondo
@@ -183,11 +181,15 @@ exclude_words:   # checked in the title and the first part of the posting (the "
   - blockchain
   - web3
   - defi
-  - insurtech
-  - insurance company
-  - insurance provider
   - brokerage
   - trading platform
+  - trading app
+  - forex
+  - cfd
+  - prop trading
+  - sweepstakes
+  - fantasy sports
+  - sports betting
   - dating app
 
 # Product designer roles here count even when the post does not say "design system"
