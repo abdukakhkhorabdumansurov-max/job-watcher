@@ -67,6 +67,9 @@ ashby:
   - float
   - procurify
   - thinkific
+  # Europe, relocation (added 2026-12-09)
+  - doctolib
+  - getyourguide
 
 smartrecruiters:
   - DeliveryHero
