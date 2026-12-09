@@ -24,5 +24,13 @@
   "runs": 50,
   "sent": 8,
   "summary": true
+ },
+ "2026-12-10": {
+  "failed": [],
+  "matched": 0,
+  "new": 5,
+  "runs": 1,
+  "sent": 0,
+  "summary": false
  }
 }
