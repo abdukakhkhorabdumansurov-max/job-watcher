@@ -53,6 +53,9 @@ def tasks(cfg):
         t.append((f"lever/{s}", lambda s=s: sources.lever_list(s)))
     for s in cfg.get("ashby", []):
         t.append((f"ashby/{s}", lambda s=s: sources.ashby_list(s)))
+    for w in cfg.get("workday", []):
+        entry, _, name = str(w).partition("=")
+        t.append((f"workday/{entry.strip()}", lambda e=entry.strip(), n=name.strip(): sources.workday_list(e, n)))
     for s in cfg.get("smartrecruiters", []):
         t.append((f"smartrecruiters/{s}", lambda s=s: sources.smartrecruiters_list(s)))
     for s in cfg.get("telegram_channels", []):
@@ -81,6 +84,8 @@ def detail(j):
         return sources.smartrecruiters_detail(j)
     if j["source"] == "intods":
         return sources.intods_detail(j)
+    if j["source"] == "workday":
+        return sources.workday_detail(j)
     return j
 
 

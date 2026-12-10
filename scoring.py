@@ -2,18 +2,69 @@
 import re
 
 COUNTRIES = {
-    "UK": ["united kingdom", "uk", "london", "manchester", "edinburgh", "bristol", "england", "scotland", "cambridge"],
-    "Netherlands": ["netherlands", "amsterdam", "rotterdam", "utrecht", "eindhoven", "the hague"],
-    "Germany": ["germany", "berlin", "munich", "münchen", "hamburg", "cologne", "köln", "frankfurt", "düsseldorf", "dusseldorf"],
-    "Spain": ["spain", "barcelona", "madrid", "valencia", "sant cugat", "malaga", "málaga"],
-    "France": ["france", "paris", "lyon"],
-    "Ireland": ["ireland", "dublin"],
-    "Portugal": ["portugal", "lisbon", "lisboa", "porto"],
+    # Europe
+    "UK": ["united kingdom", "uk", "london", "manchester", "edinburgh", "bristol", "england", "scotland", "cambridge", "glasgow", "leeds", "birmingham", "belfast", "cardiff", "oxford", "canary wharf", "wales"],
+    "Netherlands": ["netherlands", "amsterdam", "rotterdam", "utrecht", "eindhoven", "the hague", "den haag"],
+    "Germany": ["germany", "berlin", "munich", "münchen", "hamburg", "cologne", "köln", "frankfurt", "düsseldorf", "dusseldorf", "stuttgart", "leipzig", "deutschland"],
+    "Spain": ["spain", "barcelona", "madrid", "valencia", "sant cugat", "malaga", "málaga", "seville", "sevilla", "bilbao", "españa"],
+    "France": ["france", "paris", "lyon", "toulouse", "nantes", "lille", "bordeaux"],
+    "Ireland": ["ireland", "dublin", "cork", "galway"],
+    "Portugal": ["portugal", "lisbon", "lisboa", "porto", "braga"],
+    "Switzerland": ["switzerland", "zurich", "zürich", "geneva", "genève", "basel", "lausanne", "bern", "zug"],
+    "Austria": ["austria", "vienna", "wien", "graz", "linz"],
+    "Belgium": ["belgium", "brussels", "bruxelles", "antwerp", "ghent", "gent"],
+    "Luxembourg": ["luxembourg"],
+    "Sweden": ["sweden", "stockholm", "gothenburg", "göteborg", "malmö", "malmo"],
+    "Denmark": ["denmark", "copenhagen", "københavn", "aarhus", "billund"],
+    "Norway": ["norway", "oslo", "bergen", "trondheim"],
+    "Finland": ["finland", "helsinki", "espoo", "tampere"],
+    "Iceland": ["iceland", "reykjavik"],
+    "Poland": ["poland", "warsaw", "warszawa", "krakow", "kraków", "wroclaw", "wrocław", "gdansk", "gdańsk", "poznan", "poznań"],
+    "Czechia": ["czechia", "czech republic", "prague", "praha", "brno"],
+    "Slovakia": ["slovakia", "bratislava"],
+    "Hungary": ["hungary", "budapest"],
+    "Romania": ["romania", "bucharest", "cluj", "iasi", "iași"],
+    "Bulgaria": ["bulgaria", "sofia"],
+    "Greece": ["greece", "athens", "thessaloniki"],
+    "Cyprus": ["cyprus", "limassol", "nicosia", "larnaca"],
+    "Malta": ["malta"],
+    "Italy": ["italy", "milan", "milano", "rome", "roma", "turin", "torino", "bologna"],
+    "Slovenia": ["slovenia", "ljubljana"],
+    "Croatia": ["croatia", "zagreb", "split"],
+    "Serbia": ["serbia", "belgrade", "novi sad"],
+    "Estonia": ["estonia", "tallinn", "tartu"],
+    "Latvia": ["latvia", "riga"],
+    "Lithuania": ["lithuania", "vilnius", "kaunas"],
+    "Türkiye": ["turkey", "türkiye", "istanbul", "ankara"],
+    "Georgia": ["tbilisi"],
+    "Armenia": ["armenia", "yerevan"],
+    "Ukraine": ["ukraine", "kyiv", "lviv"],
+    # Gulf
+    "UAE": ["united arab emirates", "uae", "dubai", "abu dhabi", "sharjah"],
+    "Saudi Arabia": ["saudi arabia", "ksa", "riyadh", "jeddah", "dammam", "khobar", "neom"],
+    "Qatar": ["qatar", "doha"],
+    "Bahrain": ["bahrain", "manama"],
+    "Kuwait": ["kuwait"],
+    "Oman": ["oman", "muscat"],
+    # Asia Pacific
+    "Australia": ["australia", "sydney", "melbourne", "brisbane", "perth", "adelaide", "canberra"],
+    "Singapore": ["singapore"],
+    # Latin America
+    "Brazil": ["brazil", "brasil", "são paulo", "sao paulo", "rio de janeiro", "belo horizonte", "curitiba", "florianópolis", "florianopolis", "campinas"],
+    "Mexico": ["mexico", "méxico", "mexico city", "ciudad de méxico", "ciudad de mexico", "cdmx", "guadalajara", "monterrey"],
+    "Colombia": ["colombia", "bogota", "bogotá", "medellin", "medellín"],
+    "Argentina": ["argentina", "buenos aires", "córdoba", "cordoba"],
+    "Chile": ["chile", "santiago"],
+    "Uruguay": ["uruguay", "montevideo"],
+    "Peru": ["peru", "perú", "lima"],
+    "Costa Rica": ["costa rica", "san josé", "san jose, costa rica"],
+    # North America
     "Canada": ["canada", "toronto", "vancouver", "montreal", "montréal", "ottawa", "calgary", "waterloo", "kitchener", "edmonton", "halifax", "mississauga", "winnipeg", "quebec", "québec"],
 }
 US = ["united states", "usa", "u.s.", "san francisco", "new york", "nyc", "seattle", "los angeles", "austin",
       "boston", "chicago", "denver", "remote - us", "remote us", "us remote", "remote (us", "us-remote"]
-REMOTE_OK = ["anywhere", "worldwide", "global", "emea", "europe", "uzbekistan", "central asia", "cet", "gmt+"]
+REMOTE_OK = ["anywhere", "worldwide", "global", "emea", "europe", "uzbekistan", "central asia", "cet", "gmt+",
+             "middle east", "mena", "gcc", "apac", "asia"]
 VISA_YES = ["visa sponsorship", "sponsor visa", "sponsor your visa", "we sponsor", "sponsorship is available",
             "relocation package", "relocation support", "relocation assistance", "help with relocation",
             "relocate", "do sponsor visas", "can sponsor"]
@@ -29,7 +80,9 @@ CODE_HEAVY = ["proficient in react", "experience with react", "strong react", "r
               "write production code", "shipping front-end", "ship code", "typescript experience", "prototype in code"]
 LANG_REQ = ["fluent german", "german (c1", "native german", "fluent dutch", "native dutch", "fluent spanish",
             "native spanish", "spanish required", "german required", "dutch required", "fluent swedish",
-            "fluent italian", "fluent portuguese"]
+            "fluent italian", "fluent portuguese", "fluent french", "native french", "french required",
+            "fluent polish", "fluent arabic", "arabic required", "native arabic", "fluent danish", "fluent norwegian",
+            "fluent finnish", "fluent czech", "portuguese required", "fluent in spanish", "fluent in portuguese"]
 FIXED_TERM = ["fixed-term", "fixed term", "12 month contract", "12-month contract", "12 month ftc", "6-month contract",
               "6 month contract", "6 months contract", "contract role", "hourly", "per hour", "/hr", "freelance", "ftc"]
 
@@ -81,6 +134,10 @@ def location_check(j):
     if country:
         if visa_no and not visa_yes:
             return None, f"{country}, says no visa sponsorship", visa_yes, visa_no
+        pure_remote = remote and not any(w in loc for w in ("hybrid", "office", "on-site", "onsite"))
+        if pure_remote and not visa_yes and not remote_ok:
+            # "Remote, Brazil" means you must already live there. No office to move to, no visa.
+            return None, f"remote only for people living in {country}", visa_yes, visa_no
         return "target", country, visa_yes, visa_no
     if remote_ok:
         return "remote_ok", "remote, region allows you", visa_yes, visa_no
@@ -93,8 +150,9 @@ def location_check(j):
     return None, f"outside your countries ({j['location'][:40]})", visa_yes, visa_no
 
 
-PAY_RE = re.compile(r"([£€$]|CA\$|C\$)\s?(\d{2,3})[,.]?(\d{3})?\s?(k|K)?\s?(?:-|–|to)\s?([£€$]|CA\$|C\$)?\s?(\d{2,3})[,.]?(\d{3})?\s?(k|K)?")
-CUR = {"£": "GBP", "€": "EUR", "$": "USD", "CA$": "CAD", "C$": "CAD"}
+PAY_RE = re.compile(r"(A\$|AU\$|S\$|SGD|CHF|CA\$|C\$|[£€$])\s?(\d{2,3})[,.]?(\d{3})?\s?(k|K)?\s?(?:-|–|to)\s?(A\$|AU\$|S\$|SGD|CHF|CA\$|C\$|[£€$])?\s?(\d{2,3})[,.]?(\d{3})?\s?(k|K)?")
+CUR = {"£": "GBP", "€": "EUR", "$": "USD", "CA$": "CAD", "C$": "CAD", "A$": "AUD", "AU$": "AUD", "S$": "SGD",
+       "SGD": "SGD", "CHF": "CHF"}
 
 
 def parse_pay(j):

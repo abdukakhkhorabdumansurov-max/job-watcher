@@ -3,6 +3,8 @@ import datetime as dt
 import html
 import json
 import re
+import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -188,6 +190,89 @@ def intods_detail(j):
     loc = re.search(r"(?:Location|Locations)\s*:?\s*([^\n]{2,120})", j["text"])
     if loc:
         j["location"] = loc.group(1).strip()
+    return j
+
+
+# ---------- Workday (most big banks) ----------
+WD_SEARCHES = ("designer", "design system")
+
+
+_WD_LOCK = threading.Lock()  # Workday blocks bursts, so all Workday calls go one at a time
+
+
+def _wd_post(url, body):
+    req = urllib.request.Request(url, json.dumps(body).encode(),
+                                 {**UA, "Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read())
+
+
+def _wd_posted(text):
+    """Workday says 'Posted Today', 'Posted Yesterday', 'Posted 3 Days Ago', 'Posted 30+ Days Ago'."""
+    t = (text or "").lower()
+    now = dt.datetime.now(dt.timezone.utc)
+    if "today" in t:
+        return now.isoformat()
+    if "yesterday" in t:
+        return (now - dt.timedelta(days=1)).isoformat()
+    m = re.search(r"(\d+)\+?\s*days", t)
+    return (now - dt.timedelta(days=int(m.group(1)))).isoformat() if m else ""
+
+
+def workday_list(entry, company=""):
+    """entry looks like 'barclays.wd3/External_Career_Site_Barclays'. Searches the board for design roles only,
+    one request at a time, because Workday blocks fast bursts."""
+    import time
+    host, site = entry.split("/", 1)
+    tenant = host.split(".")[0]
+    base = f"https://{host}.myworkdayjobs.com"
+    out, seen = [], set()
+    for q in WD_SEARCHES:
+        d = None
+        for attempt in range(3):
+            try:
+                with _WD_LOCK:
+                    d = _wd_post(f"{base}/wday/cxs/{tenant}/{site}/jobs",
+                                 {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": q})
+                    time.sleep(1)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt == 2:
+                    raise
+                time.sleep(10 * (attempt + 1))
+        for j in d.get("jobPostings", []):
+            path = j.get("externalPath")
+            if not path or path in seen:
+                continue
+            seen.add(path)
+            out.append(job("workday", f"{tenant}-{path.rsplit('_', 1)[-1]}", company or slug_to_name(tenant), j.get("title"),
+                           j.get("locationsText", ""), f"{base}/en-US/{site}{path}", posted=_wd_posted(j.get("postedOn"))))
+            out[-1]["_detail"] = f"{base}/wday/cxs/{tenant}/{site}{path}"
+    return out
+
+
+def workday_detail(j):
+    """One Workday page at a time, with a short pause and retries, because Workday blocks bursts."""
+    import time
+    with _WD_LOCK:
+        for attempt in range(4):
+            try:
+                d = fetch(j["_detail"]).get("jobPostingInfo", {})
+                break
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or attempt == 3:
+                    raise
+                time.sleep(4 * (attempt + 1))
+        time.sleep(1)
+    j["text"] = strip_html(d.get("jobDescription", ""))
+    if d.get("startDate"):
+        j["posted"] = d["startDate"]
+    extra = d.get("additionalLocations") or []
+    if d.get("location"):
+        j["location"] = ", ".join([d["location"]] + list(extra))
+    country = (d.get("country") or {}).get("descriptor")
+    if country and country.lower() not in j["location"].lower():
+        j["location"] += f", {country}"
     return j
 
 

@@ -2,6 +2,7 @@
 import datetime as dt
 import html
 import json
+import re
 import os
 import urllib.parse
 import urllib.request
@@ -9,6 +10,11 @@ import urllib.request
 SALARY_ANSWER = {
     "UK": "80000 GBP", "Netherlands": "85000 EUR", "Germany": "80000 EUR", "Ireland": "95000 EUR",
     "France": "70000 EUR", "Spain": "65000 EUR", "Portugal": "55000 EUR", "Canada": "125000 CAD",
+    "Switzerland": "125000 CHF", "Austria": "72000 EUR", "Belgium": "70000 EUR", "Luxembourg": "80000 EUR",
+    "Sweden": "780000 SEK", "Denmark": "720000 DKK", "Norway": "850000 NOK", "Finland": "70000 EUR",
+    "Poland": "330000 PLN", "Estonia": "65000 EUR", "Czechia": "60000 EUR", "Italy": "60000 EUR",
+    "UAE": "420000 AED", "Saudi Arabia": "450000 SAR", "Qatar": "420000 QAR",
+    "Australia": "160000 AUD", "Singapore": "140000 SGD",
 }
 SKILL_LINES = {
     "tokens": "I designed the token architecture, and cut about 320 colours down to 80 in one shared palette.",
@@ -115,7 +121,8 @@ def message(j, sc, why, gaps, det, cfg, skills):
         parts.append("⚠️ " + esc(" · ".join(gaps)))
     parts.append(f'\n<a href="{esc(j["url"])}">Open the posting</a>')
     if sc >= cfg["pack_min_score"]:
-        country = next((c for c in SALARY_ANSWER if c.lower() in (j["location"] + " " + why_text(why)).lower()), None)
+        where = (j["location"] + " " + why_text(why)).lower()
+        country = next((c for c in SALARY_ANSWER if re.search(r"(?<![a-z])" + re.escape(c.lower()) + r"(?![a-z])", where)), None)
         salary = SALARY_ANSWER.get(country) or ("165000 USD" if det.get("kind") == "us_visa" or det.get("us") else "72000 USD")
         cv = "Letter PDF (cv folder)" if det.get("kind") == "us_visa" or det.get("us") or country == "Canada" else "A4 PDF (Downloads/Abdul Mansur)"
         li = "https://www.linkedin.com/search/results/people/?keywords=" + urllib.parse.quote(f"{j['company']} design systems")

@@ -5,6 +5,33 @@
 # The name after the dash is the company's board name in that system's links,
 # for example jobs.ashbyhq.com/Perk -> Perk, job-boards.greenhouse.io/anthropic -> anthropic.
 greenhouse:
+  # Wider search (added 2026-12-11). LatAm
+  - stone
+  - ebanx
+  - quintoandar
+  - gympass
+  - clara
+  - vtex
+  # Gulf
+  - careem
+  - tamara
+  # Australia and Singapore
+  - cultureamp
+  - buildkite
+  - eucalyptus
+  - xendit
+  - thunes
+  # Europe
+  - wolt
+  - contentful
+  - veriff
+  - cabify
+  - trustpilot
+  - deliveroo
+  - scandit
+  - onrunning
+  - tide
+  - mentimeter
   - anthropic
   - canonical
   - codepath
@@ -36,12 +63,31 @@ greenhouse:
   - mattermost
 
 lever:
+  # Wider search (added 2026-12-11)
+  - ciandt
+  - despegar
+  - nium
+  - jobandtalent
+  - farfetch
+  - prima
   - spotify
   # Canada (added 2026-12-07)
   - wattpad
   - pointclickcare
 
 ashby:
+  # Wider search (added 2026-12-11)
+  - nubank
+  - addi
+  - xero
+  - airwallex
+  - pleo
+  - supercell
+  - mollie
+  - docplanner
+  - satispay
+  - trustly
+  - lunar
   - Perk
   - n8n
   - trainline
@@ -72,7 +118,27 @@ ashby:
   - doctolib
   - getyourguide
 
+# Workday boards (most big banks). Format: host/site = Company name,
+# from links like barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays
+workday:
+  - barclays.wd3/External_Career_Site_Barclays = Barclays
+  - lbg.wd3/LBG_Careers = Lloyds Banking Group
+  - rbs.wd3/RBS = NatWest Group
+  - db.wd3/DBWebsite = Deutsche Bank
+  - ing.wd3/ICSGBLCOR = ING
+  - bbva.wd3/BBVA = BBVA
+  - capitalone.wd12/Capital_One = Capital One
+  - rbc.wd3/RBCGLOBAL1 = RBC
+  - td.wd3/TD_Bank_Careers = TD Bank
+  - bmo.wd3/External = BMO
+  - cibc.wd3/search = CIBC
+
 smartrecruiters:
+  # Wider search (added 2026-12-11)
+  - SEEK
+  - Grab
+  - Wise
+  - Nexthink
   - DeliveryHero
   - Canva
 
@@ -259,6 +325,9 @@ pay:
   CAD: {floor: 110000, target: 125000}
   USD_US: {floor: 140000, target: 165000}
   USD_REMOTE: {floor: 60000, target: 72000}
+  AUD: {floor: 140000, target: 160000}
+  SGD: {floor: 120000, target: 140000}
+  CHF: {floor: 110000, target: 125000}
 
 # Alerts
 alert_min_score: 50       # roles below this are saved but not sent
