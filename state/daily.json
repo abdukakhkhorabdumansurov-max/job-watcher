@@ -34,10 +34,21 @@
   "summary": true
  },
  "2026-12-11": {
-  "failed": [],
-  "matched": 0,
-  "new": 39,
-  "runs": 6,
+  "failed": [
+   "workday/barclays.wd3/External_Career_Site_Barclays",
+   "workday/bbva.wd3/BBVA",
+   "workday/bmo.wd3/External",
+   "workday/cibc.wd3/search",
+   "workday/db.wd3/DBWebsite",
+   "workday/ing.wd3/ICSGBLCOR",
+   "workday/lbg.wd3/LBG_Careers",
+   "workday/rbc.wd3/RBCGLOBAL1",
+   "workday/rbs.wd3/RBS",
+   "workday/td.wd3/TD_Bank_Careers"
+  ],
+  "matched": 14,
+  "new": 3911,
+  "runs": 7,
   "sent": 0,
   "summary": false
  }
