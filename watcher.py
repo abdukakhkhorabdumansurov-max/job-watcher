@@ -18,14 +18,19 @@ import scoring
 import sources
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STATE = os.path.join(HERE, "state")
+DRY = "--dry-run" in sys.argv
+# Workday (big banks) blocks GitHub's servers, so GitHub skips it and the Job Panel on the Mac
+# runs "--only-workday" with its own state folder (outside git).
+ONLY_WORKDAY = "--only-workday" in sys.argv
+SKIP_WORKDAY = os.environ.get("GITHUB_ACTIONS") == "true" or "--skip-workday" in sys.argv
+STATE = (sys.argv[sys.argv.index("--state-dir") + 1] if "--state-dir" in sys.argv
+         else os.path.join(HERE, "state"))
 SEEN = os.path.join(STATE, "seen.json")
 HEALTH = os.path.join(STATE, "health.json")
 FOUND = os.path.join(STATE, "found_jobs.csv")
 DAILY = os.path.join(STATE, "daily.json")
 TZ = dt.timezone(dt.timedelta(hours=5))  # Tashkent
 FIELDS = ["found_at", "key", "source", "company", "title", "location", "url", "score", "why", "gaps", "pay", "posted"]
-DRY = "--dry-run" in sys.argv
 
 
 def load(path, default):
@@ -46,16 +51,15 @@ def load_env():
 
 
 def tasks(cfg):
-    t = []
+    if ONLY_WORKDAY:
+        return workday_tasks(cfg)
+    t = [] if SKIP_WORKDAY else workday_tasks(cfg)
     for s in cfg.get("greenhouse", []):
         t.append((f"greenhouse/{s}", lambda s=s: sources.greenhouse_list(s)))
     for s in cfg.get("lever", []):
         t.append((f"lever/{s}", lambda s=s: sources.lever_list(s)))
     for s in cfg.get("ashby", []):
         t.append((f"ashby/{s}", lambda s=s: sources.ashby_list(s)))
-    for w in cfg.get("workday", []):
-        entry, _, name = str(w).partition("=")
-        t.append((f"workday/{entry.strip()}", lambda e=entry.strip(), n=name.strip(): sources.workday_list(e, n)))
     for s in cfg.get("smartrecruiters", []):
         t.append((f"smartrecruiters/{s}", lambda s=s: sources.smartrecruiters_list(s)))
     for s in cfg.get("telegram_channels", []):
@@ -67,6 +71,14 @@ def tasks(cfg):
         t.append(("himalayas", sources.himalayas_list))
     if b.get("remoteok"):
         t.append(("remoteok", sources.remoteok_list))
+    return t
+
+
+def workday_tasks(cfg):
+    t = []
+    for w in cfg.get("workday", []):
+        entry, _, name = str(w).partition("=")
+        t.append((f"workday/{entry.strip()}", lambda e=entry.strip(), n=name.strip(): sources.workday_list(e, n)))
     return t
 
 
@@ -165,7 +177,7 @@ def main():
     # company was added, or that a job site relayed weeks late, go into one short list instead.
     old_days = cfg.get("old_days", 14)
     quiet = []
-    if not first_run:
+    if not first_run or ONLY_WORKDAY:
         fresh = []
         for m in to_send:
             j = m[1]
@@ -176,7 +188,7 @@ def main():
             else:
                 fresh.append(m)
         to_send = fresh
-    if first_run:
+    if first_run and not ONLY_WORKDAY:
         to_send = to_send[: cfg.get("first_run_digest", 15)]
         intro = (f"👋 Job watcher is on. It found {len(matches)} matching roles open right now. "
                  f"Here are the best {len(to_send)}. From now on you only get new ones.")
@@ -222,7 +234,8 @@ def main():
         notify.send("⚠️ Job watcher: these sources failed 3 runs in a row: " + ", ".join(broken) +
                     ". They may have changed. Ask Claude to look at them.")
 
-    daily_summary(cfg, len(new), len(matches), sent, errors)
+    if not ONLY_WORKDAY:
+        daily_summary(cfg, len(new), len(matches), sent, errors)
 
     if DRY:
         print("Dry run: nothing saved.")
