@@ -1,6 +1,6 @@
 # Job watcher
 
-Checks about 45 job sources every 30 minutes. New design systems roles that fit your rules go to your Telegram with a fit score. Roles that score 75 or more come with a ready-to-apply pack: which CV to send, the salary number, a LinkedIn search for the hiring manager and a cover note draft.
+Checks about 170 job sources every 10 minutes. New design systems roles that fit your rules go to your Telegram with a fit score. Roles that score 75 or more come with a ready-to-apply pack: which CV to send, the salary number, a LinkedIn search for the hiring manager and a cover note draft.
 
 It runs on GitHub, so it works even when your Mac is off.
 
@@ -99,14 +99,11 @@ All settings live in `config.yaml`. After a change, commit and push it, or ask C
 - **A "why this company" line for cover notes.** Add it under `company_notes`.
 - **Exclude a company.** Add it under `exclude_companies`.
 
-## Run every 10 minutes instead of 30
+## How often it runs
 
-A private repo gets 2,000 free GitHub minutes a month. Every 30 minutes uses about 1,450, so 10 minutes doesn't fit. To run every 10 minutes:
+Every 10 minutes, since 2026-12-11. A small Cloudflare worker (job-watcher-cron, in the job-search folder) starts the workflow at :02, :12, :22 and so on, because GitHub's own schedule was unreliable. The repo is public, so GitHub minutes are unlimited. The Telegram token and chat ID stay hidden in GitHub Secrets.
 
-1. Make the repo public (Settings, then General, then Change visibility). Public repos have no minute limit. Your Telegram token stays hidden in Secrets, but anyone could see your company list and filters.
-2. In `.github/workflows/watch.yml`, change `*/30 * * * *` to `*/10 * * * *`.
-
-GitHub often starts scheduled runs 5 to 20 minutes late, so the real gain is smaller than it looks.
+To change the timing, edit `crons` in `job-watcher-cron/wrangler.jsonc` and run `npx wrangler deploy` in that folder.
 
 ## LinkedIn and Glassdoor
 
