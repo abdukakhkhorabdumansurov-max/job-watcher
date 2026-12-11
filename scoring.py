@@ -71,7 +71,8 @@ VISA_YES = ["visa sponsorship", "sponsor visa", "sponsor your visa", "we sponsor
 VISA_NO = ["unable to sponsor", "not able to sponsor", "no visa sponsorship", "cannot sponsor", "can't sponsor",
            "can not sponsor", "will not sponsor", "do not sponsor", "don't sponsor", "does not sponsor",
            "not offer visa", "not provide visa", "must have the right to work", "existing right to work",
-           "must be authorized to work", "must be eligible to work", "without sponsorship"]
+           "must be authorized to work", "must be eligible to work", "without sponsorship",
+           "security clearance", "sc clearance", "dv clearance", "security vetting", "national security vetting"]
 SKILLS = {"tokens": ["token"], "variables": ["figma variables", "variables"], "governance": ["governance", "contribution model"],
           "accessibility": ["wcag", "accessib"], "multi-brand": ["multi-brand", "multibrand", "theming", "themes", "white-label"],
           "documentation": ["documentation", "guidelines"], "Figma": ["figma"], "adoption": ["adoption"]}
@@ -188,6 +189,12 @@ def pay_band(pay, kind, cfg):
 def score(j, cfg):
     """Returns (score, why_list, gaps_list, details) or (None, reason) when the job is dropped."""
     kind_t = title_match(j["title"], cfg)
+    if not kind_t and j.get("source") == "ibm":
+        # IBM titles are often plain ("Staff Designer"). Keep any IC design role that works on Carbon or a design system.
+        tl = j["title"].lower()
+        if "design" in tl and not any(word_in(tl, w) for w in cfg["title_exclude"] + ["lead", "leader", "manager", "director", "intern", "engineer", "architect", "construction"]) \
+                and has(" " + j["text"].lower() + " ", ["carbon", "design system"]):
+            kind_t = "ds"
     if not kind_t:
         return None, "title not a match"
     text = " " + j["text"].lower() + " "

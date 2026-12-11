@@ -151,6 +151,7 @@ boards:
   intodesignsystems: true
   himalayas: true
   remoteok: true
+  ibm: true            # IBM careers search API: Design & UX roles plus anything mentioning Carbon (added 2026-12-12)
 
 # A role is kept when its title matches one of these
 title_design_systems:

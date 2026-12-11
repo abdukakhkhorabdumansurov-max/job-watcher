@@ -276,6 +276,41 @@ def workday_detail(j):
     return j
 
 
+# ---------- IBM (own careers search API) ----------
+IBM_API = "https://www-api.ibm.com/search/api/v2"
+IBM_SRC = ["title", "url", "dcdate", "body", "field_keyword_05", "field_keyword_08", "field_keyword_17", "field_keyword_19"]
+
+
+def _ibm(query_block):
+    body = {"appId": "careers", "scopes": ["careers2"], "query": query_block, "size": 100, "_source": IBM_SRC}
+    req = urllib.request.Request(IBM_API, json.dumps(body).encode(), {**UA, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read()).get("hits", {}).get("hits", [])
+
+
+def ibm_list():
+    """Every IBM 'Design & UX' role, plus any role that mentions Carbon or design systems.
+    careers.ibm.com blocks scripts, but this search API behind it is open."""
+    hits = _ibm({"bool": {"filter": [{"term": {"field_keyword_08": "Design & UX"}}]}})
+    hits += _ibm({"bool": {"must": [{"simple_query_string": {
+        "query": '"Carbon Design System" | "design system" | "design systems" | Carbon',
+        "fields": ["title^3", "body"]}}]}})
+    out, seen = [], set()
+    for h in hits:
+        s = h.get("_source", {})
+        url = s.get("url") or ""
+        jid = url.rsplit("=", 1)[-1]
+        if not jid or jid in seen:
+            continue
+        seen.add(jid)
+        city, country, mode = s.get("field_keyword_19") or "", s.get("field_keyword_05") or "", s.get("field_keyword_17") or ""
+        loc = ", ".join(x for x in (city if city.lower() != "multiple cities" else "", country) if x)
+        if mode:
+            loc += f" ({mode})"
+        out.append(job("ibm", jid, "IBM", s.get("title"), loc, url, strip_html(s.get("body") or ""), posted=s.get("dcdate", "")))
+    return out
+
+
 # ---------- Himalayas ----------
 def himalayas_list(queries=("design system", "product designer")):
     out = []

@@ -65,6 +65,8 @@ def tasks(cfg):
     for s in cfg.get("telegram_channels", []):
         t.append((f"telegram/{s}", lambda s=s: sources.telegram_list(s)))
     b = cfg.get("boards", {})
+    if b.get("ibm"):
+        t.append(("ibm", sources.ibm_list))
     if b.get("intodesignsystems"):
         t.append(("intodesignsystems", sources.intods_list))
     if b.get("himalayas"):
