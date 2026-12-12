@@ -58,9 +58,9 @@
  "2026-12-12": {
   "failed": [],
   "matched": 7,
-  "new": 144,
-  "runs": 127,
+  "new": 145,
+  "runs": 128,
   "sent": 7,
-  "summary": false
+  "summary": true
  }
 }
