@@ -82,10 +82,12 @@
   "summary": true
  },
  "2026-12-15": {
-  "failed": [],
+  "failed": [
+   "ibm"
+  ],
   "matched": 0,
   "new": 57,
-  "runs": 29,
+  "runs": 30,
   "sent": 0,
   "summary": false
  }
