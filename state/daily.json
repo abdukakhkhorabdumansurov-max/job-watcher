@@ -94,10 +94,12 @@
   "summary": true
  },
  "2026-12-16": {
-  "failed": [],
+  "failed": [
+   "lever/ciandt"
+  ],
   "matched": 0,
-  "new": 24,
-  "runs": 10,
+  "new": 27,
+  "runs": 11,
   "sent": 0,
   "summary": false
  }
