@@ -64,7 +64,12 @@ def tasks(cfg):
         t.append((f"smartrecruiters/{s}", lambda s=s: sources.smartrecruiters_list(s)))
     for s in cfg.get("telegram_channels", []):
         t.append((f"telegram/{s}", lambda s=s: sources.telegram_list(s)))
+    for w in cfg.get("personio", []):
+        slug, _, name = w.partition("=")
+        t.append((f"personio/{slug.strip()}", lambda s=slug.strip(), n=name.strip(): sources.personio_list(s, n)))
     b = cfg.get("boards", {})
+    if b.get("booking"):
+        t.append(("booking", sources.booking_list))
     if b.get("ibm"):
         t.append(("ibm", sources.ibm_list))
     if b.get("intodesignsystems"):

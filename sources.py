@@ -362,9 +362,49 @@ def telegram_list(channel):
     return out
 
 
+# ---------- Booking.com (own careers site on iCIMS, with an open search API) ----------
+def booking_list(queries=("",)):
+    """All open Booking.com roles (about 100). Its keyword search is loose, so the title filters do the work."""
+    out, seen = [], set()
+    for q in queries:
+        page = 1
+        while page <= 20:
+            params = {"limit": 100, "page": page, **({"keywords": q} if q else {})}
+            d = fetch("https://jobs.booking.com/api/jobs?" + urllib.parse.urlencode(params))
+            for x in d.get("jobs", []):
+                j = x.get("data") or {}
+                jid = j.get("req_id") or j.get("slug")
+                if not jid or jid in seen:
+                    continue
+                seen.add(jid)
+                out.append(job("booking", jid, "Booking.com", j.get("title"), j.get("full_location") or j.get("city") or "",
+                               f"https://jobs.booking.com/booking/jobs/{jid}", strip_html(j.get("description") or ""),
+                               posted=j.get("posted_date") or j.get("create_date") or ""))
+            if page * 100 >= d.get("totalCount", 0):
+                break
+            page += 1
+    return out
+
+
+# ---------- Personio-hosted boards (public XML feed) ----------
+def personio_list(slug, company=""):
+    raw = fetch(f"https://{slug}.jobs.personio.de/xml", raw=True)
+    out = []
+    for pos in re.findall(r"<position>(.*?)</position>", raw, re.S):
+        f = lambda tag: html.unescape((re.search(rf"<{tag}>(.*?)</{tag}>", pos, re.S) or [None, ""])[1].strip())
+        jid = f("id")
+        if not jid:
+            continue
+        text = strip_html(re.sub(r"<!\[CDATA\[|\]\]>", "", f("jobDescriptions")))
+        out.append(job("personio", jid, company or slug_to_name(slug), f("name"), f("office"),
+                       f"https://{slug}.jobs.personio.de/job/{jid}", text, posted=f("createdAt")))
+    return out
+
+
 NAMES = {"realtimeboardglobal": "Miro", "Perk": "Perk", "DeliveryHero": "Delivery Hero", "n8n": "n8n",
          "posthog": "PostHog", "elevenlabs": "ElevenLabs", "gitlab": "GitLab", "codepath": "CodePath",
-         "hellofresh": "HelloFresh", "tldraw": "tldraw"}
+         "hellofresh": "HelloFresh", "tldraw": "tldraw",
+         "n26": "N26", "jetbrains": "JetBrains", "picnic": "Picnic"}
 
 
 def slug_to_name(slug):

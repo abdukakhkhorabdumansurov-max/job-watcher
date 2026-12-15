@@ -5,6 +5,12 @@
 # The name after the dash is the company's board name in that system's links,
 # for example jobs.ashbyhq.com/Perk -> Perk, job-boards.greenhouse.io/anthropic -> anthropic.
 greenhouse:
+  # Known for relocating people (added 2026-12-15)
+  - adyen
+  - n26
+  - trivago
+  - agoda
+  - jetbrains   # only part of JetBrains' roles are on this board
   # Wider search (added 2026-12-11). LatAm
   - stone
   - ebanx
@@ -133,6 +139,10 @@ workday:
   - bmo.wd3/External = BMO
   - cibc.wd3/search = CIBC
 
+personio:
+  # Personio-hosted boards, format: slug = Company name (added 2026-12-15)
+  - personio = Personio
+
 smartrecruiters:
   # Wider search (added 2026-12-11)
   - SEEK
@@ -141,6 +151,7 @@ smartrecruiters:
   - Nexthink
   - DeliveryHero
   - Canva
+  - picnic      # Picnic, Netherlands (added 2026-12-15). Talabat comes through DeliveryHero
 
 telegram_channels:
   - fordesigner
@@ -151,6 +162,7 @@ boards:
   intodesignsystems: true
   himalayas: true
   remoteok: true
+  booking: true        # Booking.com careers search API (added 2026-12-15)
   ibm: true            # IBM careers search API: Design & UX roles plus anything mentioning Carbon (added 2026-12-12)
 
 # A role is kept when its title matches one of these
