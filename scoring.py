@@ -199,8 +199,8 @@ def score(j, cfg):
         return None, "title not a match"
     text = " " + j["text"].lower() + " "
     tool_co = j["company"].lower() in [c.lower() for c in cfg.get("tool_companies", [])]
-    if kind_t == "pd" and not tool_co and "design system" not in text and "design-system" not in text:
-        return None, "product role without design system work"
+    # Plain product designer roles are kept since 2026-12-15 (he asked). They get no title bonus.
+    plain_pd = kind_t == "pd" and not tool_co and "design system" not in text and "design-system" not in text
     ex = excluded_industry(j, cfg)
     if ex:
         return None, ex
@@ -217,6 +217,8 @@ def score(j, cfg):
     s, why, gaps = 40, [], []
     if kind_t == "ds":
         s += 20; why.append("design systems role")
+    elif plain_pd:
+        why.append("product designer role, no design system mention")
     elif tool_co and "design system" not in text:
         s += 8; why.append("product role at a design or builder tools company")
     else:

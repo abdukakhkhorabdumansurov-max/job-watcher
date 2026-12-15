@@ -15,13 +15,12 @@ It runs on GitHub, so it works even when your Mac is off.
 - Manager, head, director, intern, student, junior and engineer titles
 - Banks, payments, BNPL, insurance, trading, crypto, gambling and dating
 - US roles with no visa wording, and countries outside your list
-- Product designer roles that never mention design systems (except at design tools companies)
 
 ## The fit score (0 to 100)
 
 It starts at 40, then adds or takes away points:
 
-- Design systems title: +20. Product designer title with design system work: +8
+- Design systems title: +20. Product designer title with design system work: +8. Plain product designer title: +0 (kept since 2026-12-15)
 - Each skill you have that the post asks for (tokens, variables, governance, accessibility, multi-brand, docs, Figma, adoption): +3, up to +15
 - AI, agents or MCP work: +8
 - A target country: +5. With visa or relocation wording: +12 more
