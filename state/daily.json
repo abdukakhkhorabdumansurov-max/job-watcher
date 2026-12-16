@@ -96,11 +96,12 @@
  "2026-12-16": {
   "failed": [
    "lever/ciandt",
-   "lever/jobandtalent"
+   "lever/jobandtalent",
+   "lever/pointclickcare"
   ],
   "matched": 3,
-  "new": 180,
-  "runs": 99,
+  "new": 182,
+  "runs": 100,
   "sent": 2,
   "summary": false
  }
