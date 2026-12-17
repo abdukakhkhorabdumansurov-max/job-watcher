@@ -178,11 +178,12 @@
  },
  "2026-12-18": {
   "failed": [
-   "booking"
+   "booking",
+   "lever/jobandtalent"
   ],
   "matched": 0,
-  "new": 19,
-  "runs": 17,
+  "new": 20,
+  "runs": 18,
   "sent": 0,
   "summary": false
  }
