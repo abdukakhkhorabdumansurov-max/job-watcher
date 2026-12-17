@@ -166,12 +166,13 @@
    "greenhouse/wolt",
    "greenhouse/xendit",
    "ibm",
+   "lever/farfetch",
    "lever/jobandtalent",
    "lever/pointclickcare"
   ],
   "matched": 2,
-  "new": 262,
-  "runs": 140,
+  "new": 264,
+  "runs": 141,
   "sent": 2,
   "summary": true
  }
