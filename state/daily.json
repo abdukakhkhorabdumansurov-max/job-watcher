@@ -175,5 +175,15 @@
   "runs": 148,
   "sent": 2,
   "summary": true
+ },
+ "2026-12-18": {
+  "failed": [
+   "booking"
+  ],
+  "matched": 0,
+  "new": 4,
+  "runs": 1,
+  "sent": 0,
+  "summary": false
  }
 }
