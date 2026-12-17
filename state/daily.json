@@ -108,6 +108,7 @@
  },
  "2026-12-17": {
   "failed": [
+   "booking",
    "greenhouse/adyen",
    "greenhouse/agoda",
    "greenhouse/airbnb",
@@ -169,8 +170,8 @@
    "lever/pointclickcare"
   ],
   "matched": 2,
-  "new": 244,
-  "runs": 131,
+  "new": 247,
+  "runs": 132,
   "sent": 2,
   "summary": true
  }
