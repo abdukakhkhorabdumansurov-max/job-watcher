@@ -180,11 +180,12 @@
   "failed": [
    "booking",
    "ibm",
+   "lever/farfetch",
    "lever/jobandtalent"
   ],
   "matched": 0,
-  "new": 110,
-  "runs": 76,
+  "new": 111,
+  "runs": 77,
   "sent": 0,
   "summary": false
  }
