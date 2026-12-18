@@ -179,11 +179,12 @@
  "2026-12-18": {
   "failed": [
    "booking",
+   "ibm",
    "lever/jobandtalent"
   ],
   "matched": 0,
-  "new": 84,
-  "runs": 64,
+  "new": 88,
+  "runs": 65,
   "sent": 0,
   "summary": false
  }
