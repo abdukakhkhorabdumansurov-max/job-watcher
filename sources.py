@@ -197,6 +197,7 @@ def intods_detail(j):
 WD_SEARCHES = ("designer", "design system")
 
 
+WD_GAP = 4  # seconds between Workday calls. Workday rate-limits per internet address across every company
 _WD_LOCK = threading.Lock()  # Workday blocks bursts, so all Workday calls go one at a time
 
 
@@ -229,17 +230,20 @@ def workday_list(entry, company=""):
     out, seen = [], set()
     for q in WD_SEARCHES:
         d = None
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 with _WD_LOCK:
-                    d = _wd_post(f"{base}/wday/cxs/{tenant}/{site}/jobs",
-                                 {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": q})
-                    time.sleep(1)
+                    try:
+                        d = _wd_post(f"{base}/wday/cxs/{tenant}/{site}/jobs",
+                                     {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": q})
+                    finally:
+                        time.sleep(WD_GAP)  # one shared limit for all Workday boards, so space every call
                 break
             except urllib.error.HTTPError as e:
-                if e.code != 429 or attempt == 2:
+                if e.code != 429 or attempt == 3:
                     raise
-                time.sleep(10 * (attempt + 1))
+                wait = e.headers.get("Retry-After") if e.headers else None
+                time.sleep(int(wait) if wait and wait.isdigit() else 20 * (attempt + 1))
         for j in d.get("jobPostings", []):
             path = j.get("externalPath")
             if not path or path in seen:
@@ -262,8 +266,8 @@ def workday_detail(j):
             except urllib.error.HTTPError as e:
                 if e.code != 429 or attempt == 3:
                     raise
-                time.sleep(4 * (attempt + 1))
-        time.sleep(1)
+                time.sleep(20 * (attempt + 1))
+        time.sleep(WD_GAP)
     j["text"] = strip_html(d.get("jobDescription", ""))
     if d.get("startDate"):
         j["posted"] = d["startDate"]

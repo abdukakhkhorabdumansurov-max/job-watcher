@@ -173,6 +173,10 @@ def main():
                 health[name] = 0
                 print(f"{name}: {len(got)} jobs")
             except Exception as e:
+                if getattr(e, "code", None) == 429:
+                    # "Too many requests" is a busy board, not a broken one. Skip it this run, no failure counted.
+                    print(f"{name}: rate limited, skipped this run")
+                    continue
                 errors.append(name)
                 health[name] = health.get(name, 0) + 1
                 print(f"{name}: ERROR {str(e)[:120]}")
@@ -280,10 +284,14 @@ def main():
             except Exception as e:
                 print("Telegram error", e)
 
-    broken = [n for n, c in health.items() if c == 3]
-    if broken and not DRY:
+    # At most one combined warning a day, listing every source that has failed 3+ runs in a row.
+    broken = sorted(n for n, c in health.items() if isinstance(c, int) and c >= 3)
+    alerts_file = os.path.join(STATE, "alerts.json")
+    today = dt.datetime.now(TZ).date().isoformat()
+    if broken and not DRY and load(alerts_file, {}).get("last") != today:
         notify.send("⚠️ Job watcher: these sources failed 3 runs in a row: " + ", ".join(broken) +
                     ". They may have changed. Ask Claude to look at them.")
+        json.dump({"last": today, "sources": broken}, open(alerts_file, "w"), indent=1)
 
     if not ONLY_WORKDAY:
         daily_summary(cfg, len(new), len(matches), sent, errors)
