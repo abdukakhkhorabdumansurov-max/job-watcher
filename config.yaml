@@ -165,6 +165,21 @@ boards:
   booking: true        # Booking.com careers search API (added 2026-12-15)
   ibm: true            # IBM careers search API: Design & UX roles plus anything mentioning Carbon (added 2026-12-12)
 
+# Robotics segment (added 2026-12-19): product, UX, UI and HMI designer roles at robot companies.
+# Each job gets the "Robotics" tag in Job Panel. Workday boards run on the Mac only (GitHub is blocked).
+# Not readable, so not watched: KUKA (own site), NEURA Robotics (job-shop site), Ocado Technology is under ocadogroup.
+robotics:
+  greenhouse: [ocadogroup = Ocado Technology, figureai = Figure AI, agilityrobotics = Agility Robotics, locusrobotics = Locus Robotics, apptronik = Apptronik]
+  ashby: [wayve = Wayve, 1x = 1X Technologies, robco = RobCo]
+  lever: [anybotics = ANYbotics]
+  workable: [exotec = Exotec]
+  teamtailor: [starship = Starship Technologies]
+  personio: [franka-robotics = Franka Robotics]
+  successfactors: [jobs.teradyne.com = Universal Robots|Mobile Industrial Robots|Teradyne Robotics]
+  workday: [autostore.wd3/AutoStore = AutoStore, bostondynamics.wd1/Boston_Dynamics = Boston Dynamics]
+  titles: [product designer, ux designer, ui designer, ux/ui designer, ui/ux designer, interaction designer, hmi designer, hmi ux, hmi ui, experience designer, user interface designer, design systems designer]
+  title_exclude: [lead, head, manager, director, mechanical, industrial, hardware designer]
+
 # A role is kept when its title matches one of these
 title_design_systems:
   - design system

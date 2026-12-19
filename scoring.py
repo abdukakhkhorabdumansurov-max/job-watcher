@@ -109,6 +109,19 @@ def title_match(title, cfg):
     return None
 
 
+def robotics_title_match(title, cfg):
+    """Robotics segment: IC design titles only, no lead/manager/head, no industrial or mechanical design."""
+    t = title.lower()
+    bad = cfg["title_exclude"] + (cfg.get("robotics") or {}).get("title_exclude", [])
+    if any(word_in(t, w) for w in bad):
+        return None
+    if any(w in t for w in cfg["title_design_systems"]):
+        return "ds"
+    if any(w in t for w in (cfg.get("robotics") or {}).get("titles", [])):
+        return "pd"
+    return None
+
+
 def excluded_industry(j, cfg):
     company = j["company"].lower()
     for c in cfg["exclude_companies"]:
@@ -188,7 +201,8 @@ def pay_band(pay, kind, cfg):
 
 def score(j, cfg):
     """Returns (score, why_list, gaps_list, details) or (None, reason) when the job is dropped."""
-    kind_t = title_match(j["title"], cfg)
+    robotics = j.get("segment") == "Robotics"
+    kind_t = robotics_title_match(j["title"], cfg) if robotics else title_match(j["title"], cfg)
     if not kind_t and j.get("source") == "ibm":
         # IBM titles are often plain ("Staff Designer"). Keep any IC design role that works on Carbon or a design system.
         tl = j["title"].lower()
@@ -215,6 +229,8 @@ def score(j, cfg):
             return None, loc_note
 
     s, why, gaps = 40, [], []
+    if robotics:
+        s += 5; why.append("Robotics")  # he asked for this segment (2026-12-19). Job Panel tags rows by this word
     if kind_t == "ds":
         s += 20; why.append("design systems role")
     elif plain_pd:

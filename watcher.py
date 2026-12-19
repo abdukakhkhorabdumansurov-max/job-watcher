@@ -67,6 +67,7 @@ def tasks(cfg):
     for w in cfg.get("personio", []):
         slug, _, name = w.partition("=")
         t.append((f"personio/{slug.strip()}", lambda s=slug.strip(), n=name.strip(): sources.personio_list(s, n)))
+    t += robotics_tasks(cfg)
     b = cfg.get("boards", {})
     if b.get("booking"):
         t.append(("booking", sources.booking_list))
@@ -86,6 +87,45 @@ def workday_tasks(cfg):
     for w in cfg.get("workday", []):
         entry, _, name = str(w).partition("=")
         t.append((f"workday/{entry.strip()}", lambda e=entry.strip(), n=name.strip(): sources.workday_list(e, n)))
+    for w in (cfg.get("robotics") or {}).get("workday", []):
+        entry, _, name = str(w).partition("=")
+        fn = lambda e=entry.strip(), n=name.strip(): sources.workday_list(e, n)
+        t.append((f"robotics/workday/{entry.strip()}", lambda fn=fn: tag_segment(fn(), "Robotics")))
+    return t
+
+
+def tag_segment(jobs, segment):
+    for j in jobs:
+        j["segment"] = segment
+    return jobs
+
+
+def name_jobs(jobs, name):
+    if name:
+        for j in jobs:
+            j["company"] = name
+    return jobs
+
+
+def robotics_tasks(cfg):
+    """Robotics companies (added 2026-12-19). Their jobs carry segment=Robotics and use their own title rule."""
+    r = cfg.get("robotics") or {}
+    readers = {
+        "greenhouse": lambda s, n: sources.greenhouse_list(s),
+        "lever": lambda s, n: sources.lever_list(s),
+        "ashby": lambda s, n: sources.ashby_list(s),
+        "workable": sources.workable_list,
+        "teamtailor": sources.teamtailor_list,
+        "personio": sources.personio_list,
+        "successfactors": lambda s, n: sources.successfactors_list(s, n, only=[b.strip() for b in n.split("|")]),
+    }
+    t = []
+    for kind, read in readers.items():
+        for w in r.get(kind, []):
+            slug, _, name = str(w).partition("=")
+            slug, name = slug.strip(), name.strip()
+            fn = lambda read=read, s=slug, n=name, k=kind: name_jobs(read(s, n), n if k != "successfactors" else "")
+            t.append((f"robotics/{kind}/{slug}", lambda fn=fn: tag_segment(fn(), "Robotics")))
     return t
 
 
@@ -93,6 +133,8 @@ def needs_detail(j, cfg):
     """Fetch the full posting only for titles that could match, to keep runs fast."""
     if j["source"] == "intods":
         return True
+    if j.get("segment") == "Robotics":
+        return scoring.robotics_title_match(j["title"], cfg) is not None
     return scoring.title_match(j["title"], cfg) is not None
 
 
@@ -137,6 +179,8 @@ def main():
 
     uniq = {}
     for j in jobs:  # the same posting can come back twice from one board
+        if j.get("segment") and j["key"] in uniq:
+            uniq[j["key"]]["segment"] = j["segment"]
         uniq.setdefault(j["key"], j)
     jobs = list(uniq.values())
     new = [j for j in jobs if j["key"] not in seen]

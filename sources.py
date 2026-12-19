@@ -386,6 +386,70 @@ def booking_list(queries=("",)):
     return out
 
 
+# ---------- Workable (public widget API) ----------
+def workable_list(slug, company=""):
+    d = json.loads(fetch(f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true", raw=True))
+    out = []
+    for j in d.get("jobs", []):
+        loc = ", ".join(x for x in (j.get("city"), j.get("country")) if x)
+        if j.get("telecommuting"):
+            loc += " (Remote)"
+        out.append(job("workable", j.get("shortcode") or j.get("url"), company or d.get("name") or slug_to_name(slug),
+                       j.get("title"), loc, j.get("url") or j.get("shortlink"), strip_html(j.get("description") or ""),
+                       posted=j.get("published_on") or j.get("created_at") or ""))
+    return out
+
+
+# ---------- Teamtailor (public RSS feed) ----------
+def teamtailor_list(slug, company=""):
+    raw = fetch(f"https://{slug}.teamtailor.com/jobs.rss", raw=True)
+    out = []
+    for it in re.findall(r"<item>(.*?)</item>", raw, re.S):
+        f = lambda tag: html.unescape((re.search(rf"<{tag}>(.*?)</{tag}>", it, re.S) or [None, ""])[1].strip())
+        link = f("link")
+        locs = [", ".join(x for x in (c, k) if x) for c, k in re.findall(r"<tt:city>(.*?)</tt:city>.*?<tt:country>(.*?)</tt:country>", it, re.S)]
+        loc = " / ".join(dict.fromkeys(l for l in locs if l))
+        if f("remoteStatus") in ("hybrid", "fully"):
+            loc += f" ({f('remoteStatus')})"
+        posted = ""
+        try:
+            posted = dt.datetime.strptime(f("pubDate")[:25].strip(), "%a, %d %b %Y %H:%M:%S").strftime("%Y-%m-%d")
+        except ValueError:
+            pass
+        out.append(job("teamtailor", link.rsplit("/", 1)[-1].split("-")[0], company or slug_to_name(slug), f("title"), loc,
+                       link, strip_html(f("description")), posted=posted))
+    return out
+
+
+# ---------- SAP SuccessFactors career sites (public RSS search) ----------
+def successfactors_list(host, company="", keywords=("designer", "UX", "HMI"), only=()):
+    """host like jobs.teradyne.com. Titles read 'Role (Company, City) (City, Country)'.
+    `only` keeps rows whose company part names one of these brands."""
+    out, seen = [], set()
+    for kw in keywords:
+        raw = fetch(f"https://{host}/services/rss/job/?locale=en_US&keywords={urllib.parse.quote(kw)}", raw=True)
+        for it in re.findall(r"<item>(.*?)</item>", raw, re.S):
+            f = lambda tag: html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(rf"<{tag}>(.*?)</{tag}>", it, re.S) or [None, ""])[1]).strip())
+            title, link = f("title"), f("link")
+            if not title or link in seen:
+                continue
+            seen.add(link)
+            parts = re.findall(r"\(([^()]*)\)", title)
+            brand = parts[0].split(",")[0].strip() if parts else company
+            if only and not any(b.lower() in title.lower() for b in only):
+                continue
+            role = re.sub(r"\s*\([^()]*\)", "", title).strip()
+            loc = parts[-1] if parts else ""
+            posted = ""
+            try:
+                posted = dt.datetime.strptime(f("pubDate")[:16].strip(), "%a, %d %b %Y").strftime("%Y-%m-%d")
+            except ValueError:
+                pass
+            out.append(job("successfactors", re.sub(r"\W+", "", link)[-24:], brand or company, role, loc, link,
+                           strip_html(f("description")), posted=posted))
+    return out
+
+
 # ---------- Personio-hosted boards (public XML feed) ----------
 def personio_list(slug, company=""):
     raw = fetch(f"https://{slug}.jobs.personio.de/xml", raw=True)
