@@ -205,11 +205,12 @@
  "2026-12-20": {
   "failed": [
    "booking",
-   "lever/despegar"
+   "lever/despegar",
+   "robotics/teamtailor/starship"
   ],
   "matched": 0,
   "new": 18,
-  "runs": 71,
+  "runs": 72,
   "sent": 0,
   "summary": false
  }
