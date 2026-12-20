@@ -204,11 +204,12 @@
  },
  "2026-12-20": {
   "failed": [
-   "booking"
+   "booking",
+   "lever/despegar"
   ],
   "matched": 0,
-  "new": 2,
-  "runs": 32,
+  "new": 4,
+  "runs": 33,
   "sent": 0,
   "summary": false
  }
