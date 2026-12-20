@@ -206,11 +206,12 @@
   "failed": [
    "booking",
    "lever/despegar",
+   "lever/pointclickcare",
    "robotics/teamtailor/starship"
   ],
   "matched": 0,
   "new": 18,
-  "runs": 72,
+  "runs": 73,
   "sent": 0,
   "summary": false
  }
