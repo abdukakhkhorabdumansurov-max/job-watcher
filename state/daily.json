@@ -235,11 +235,12 @@
   "failed": [
    "booking",
    "lever/ciandt",
-   "lever/pointclickcare"
+   "lever/pointclickcare",
+   "robotics/teamtailor/starship"
   ],
   "matched": 4,
   "new": 221,
-  "runs": 104,
+  "runs": 105,
   "sent": 0,
   "summary": false
  }
