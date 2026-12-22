@@ -247,11 +247,12 @@
  },
  "2026-12-23": {
   "failed": [
-   "booking"
+   "booking",
+   "lever/ciandt"
   ],
   "matched": 0,
-  "new": 11,
-  "runs": 6,
+  "new": 14,
+  "runs": 7,
   "sent": 0,
   "summary": false
  }
