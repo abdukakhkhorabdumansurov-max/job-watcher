@@ -244,5 +244,15 @@
   "runs": 146,
   "sent": 7,
   "summary": true
+ },
+ "2026-12-23": {
+  "failed": [
+   "booking"
+  ],
+  "matched": 0,
+  "new": 3,
+  "runs": 1,
+  "sent": 0,
+  "summary": false
  }
 }
