@@ -233,11 +233,13 @@
  },
  "2026-12-22": {
   "failed": [
-   "booking"
+   "booking",
+   "lever/ciandt",
+   "lever/pointclickcare"
   ],
   "matched": 4,
-  "new": 220,
-  "runs": 103,
+  "new": 221,
+  "runs": 104,
   "sent": 0,
   "summary": false
  }
