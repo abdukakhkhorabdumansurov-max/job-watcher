@@ -248,6 +248,7 @@
  "2026-12-23": {
   "failed": [
    "booking",
+   "greenhouse/coursera",
    "lever/ciandt",
    "lever/despegar",
    "lever/farfetch",
@@ -257,8 +258,8 @@
    "robotics/lever/anybotics"
   ],
   "matched": 0,
-  "new": 232,
-  "runs": 144,
+  "new": 233,
+  "runs": 145,
   "sent": 0,
   "summary": true
  }
