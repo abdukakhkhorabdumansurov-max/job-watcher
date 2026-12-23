@@ -248,11 +248,13 @@
  "2026-12-23": {
   "failed": [
    "booking",
-   "lever/ciandt"
+   "lever/ciandt",
+   "lever/jobandtalent",
+   "lever/nium"
   ],
   "matched": 0,
-  "new": 153,
-  "runs": 104,
+  "new": 156,
+  "runs": 105,
   "sent": 0,
   "summary": false
  }
