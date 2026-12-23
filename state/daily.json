@@ -249,12 +249,13 @@
   "failed": [
    "booking",
    "lever/ciandt",
+   "lever/farfetch",
    "lever/jobandtalent",
    "lever/nium"
   ],
   "matched": 0,
-  "new": 164,
-  "runs": 111,
+  "new": 166,
+  "runs": 112,
   "sent": 0,
   "summary": false
  }
