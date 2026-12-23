@@ -266,11 +266,12 @@
  "2026-12-24": {
   "failed": [
    "booking",
-   "greenhouse/coursera"
+   "greenhouse/coursera",
+   "lever/wattpad"
   ],
   "matched": 0,
-  "new": 19,
-  "runs": 9,
+  "new": 21,
+  "runs": 10,
   "sent": 0,
   "summary": false
  }
