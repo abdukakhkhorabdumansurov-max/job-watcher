@@ -267,11 +267,12 @@
   "failed": [
    "booking",
    "greenhouse/coursera",
+   "lever/ciandt",
    "lever/wattpad"
   ],
   "matched": 0,
   "new": 90,
-  "runs": 68,
+  "runs": 69,
   "sent": 0,
   "summary": false
  }
