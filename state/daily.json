@@ -297,11 +297,12 @@
  "2026-12-26": {
   "failed": [
    "booking",
-   "greenhouse/coursera"
+   "greenhouse/coursera",
+   "robotics/lever/anybotics"
   ],
   "matched": 0,
   "new": 0,
-  "runs": 30,
+  "runs": 31,
   "sent": 0,
   "summary": false
  }
