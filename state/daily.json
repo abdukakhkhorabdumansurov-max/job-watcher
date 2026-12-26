@@ -298,11 +298,12 @@
   "failed": [
    "booking",
    "greenhouse/coursera",
+   "lever/wattpad",
    "robotics/lever/anybotics"
   ],
   "matched": 0,
-  "new": 0,
-  "runs": 33,
+  "new": 1,
+  "runs": 34,
   "sent": 0,
   "summary": false
  }
