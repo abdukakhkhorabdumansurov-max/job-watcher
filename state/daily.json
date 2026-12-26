@@ -311,11 +311,12 @@
  "2026-12-27": {
   "failed": [
    "booking",
-   "greenhouse/coursera"
+   "greenhouse/coursera",
+   "lever/despegar"
   ],
   "matched": 0,
   "new": 1,
-  "runs": 24,
+  "runs": 25,
   "sent": 0,
   "summary": false
  }
