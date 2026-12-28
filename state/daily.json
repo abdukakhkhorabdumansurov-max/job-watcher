@@ -325,6 +325,7 @@
  },
  "2026-12-28": {
   "failed": [
+   "ashby/trustly",
    "booking",
    "greenhouse/coursera",
    "lever/ciandt",
@@ -334,7 +335,7 @@
   ],
   "matched": 0,
   "new": 85,
-  "runs": 144,
+  "runs": 145,
   "sent": 0,
   "summary": true
  }
