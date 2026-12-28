@@ -327,13 +327,14 @@
   "failed": [
    "booking",
    "greenhouse/coursera",
+   "lever/ciandt",
    "lever/despegar",
    "lever/prima",
    "remoteok"
   ],
   "matched": 0,
   "new": 84,
-  "runs": 141,
+  "runs": 142,
   "sent": 0,
   "summary": true
  }
