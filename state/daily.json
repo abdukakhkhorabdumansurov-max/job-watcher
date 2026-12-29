@@ -362,11 +362,12 @@
  "2026-12-30": {
   "failed": [
    "booking",
-   "greenhouse/coursera"
+   "greenhouse/coursera",
+   "ibm"
   ],
   "matched": 0,
   "new": 48,
-  "runs": 26,
+  "runs": 27,
   "sent": 0,
   "summary": false
  }
