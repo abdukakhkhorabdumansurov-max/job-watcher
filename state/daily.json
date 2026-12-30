@@ -367,11 +367,12 @@
    "lever/despegar",
    "lever/nium",
    "lever/pointclickcare",
-   "robotics/lever/anybotics"
+   "robotics/lever/anybotics",
+   "robotics/successfactors/jobs.teradyne.com"
   ],
   "matched": 0,
-  "new": 86,
-  "runs": 98,
+  "new": 87,
+  "runs": 99,
   "sent": 0,
   "summary": false
  }
