@@ -377,5 +377,16 @@
   "runs": 147,
   "sent": 0,
   "summary": true
+ },
+ "2026-12-31": {
+  "failed": [
+   "booking",
+   "greenhouse/coursera"
+  ],
+  "matched": 0,
+  "new": 1,
+  "runs": 1,
+  "sent": 0,
+  "summary": false
  }
 }
