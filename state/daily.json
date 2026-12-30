@@ -381,11 +381,12 @@
  "2026-12-31": {
   "failed": [
    "booking",
-   "greenhouse/coursera"
+   "greenhouse/coursera",
+   "lever/pointclickcare"
   ],
   "matched": 0,
   "new": 6,
-  "runs": 12,
+  "runs": 13,
   "sent": 0,
   "summary": false
  }
