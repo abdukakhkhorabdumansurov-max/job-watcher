@@ -398,14 +398,15 @@
    "booking",
    "greenhouse/coursera",
    "lever/ciandt",
+   "lever/nium",
    "lever/pointclickcare",
    "lever/prima",
    "robotics/successfactors/jobs.teradyne.com"
   ],
-  "matched": 0,
-  "new": 10,
-  "runs": 116,
-  "sent": 0,
+  "matched": 1,
+  "new": 11,
+  "runs": 117,
+  "sent": 1,
   "summary": false
  }
 }
