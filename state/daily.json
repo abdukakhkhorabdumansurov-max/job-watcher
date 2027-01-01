@@ -412,11 +412,12 @@
  "2027-01-02": {
   "failed": [
    "booking",
-   "greenhouse/coursera"
+   "greenhouse/coursera",
+   "lever/prima"
   ],
   "matched": 0,
   "new": 0,
-  "runs": 1,
+  "runs": 2,
   "sent": 0,
   "summary": false
  }
